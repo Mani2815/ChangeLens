@@ -23,7 +23,7 @@
 
 | Requirement | Status | Evidence |
 | --- | --- | --- |
-| Public GitHub repository | Pending publication | The local tree contains the source and documentation. The existing commit omits much of the application, and no remote is configured in this checkout. |
+| Public GitHub repository | Release target | The complete release candidate includes the app, tests, README, screenshots, and Code0 evidence. [Submission repository](https://github.com/Mani2815/ChangeLens) |
 | 1. Project name and description | Prepared | [README overview](../README.md#changelens) |
 | 2. Features and functionality | Prepared | [Workflow](../README.md#workflow) · [API reference](API.md) |
 | 3. Technologies used | Prepared | [Stack](../README.md#stack-and-architecture) |
@@ -43,11 +43,11 @@
 | Problem-solving abilities | 15% | Reverse BFS, iterative cycle detection, idempotent checks, stale evidence invalidation, and transaction race tests demonstrate the core engineering decisions. [Algorithm source](../server/src/services/impactAnalysis.service.js) · [Integrity regression suite](../server/tests/approvalIntegrity.test.js) |
 | AI tool usage | 15% | Five distinct Code0 activities and preserved source reviews with clear attribution. [Evidence log](CODE0_USAGE.md) |
 | Functionality and testing | 10% | 80 locally passing tests, production build, and real browser verification. [Testing report](TESTING_REPORT.md#phase-9-verification) |
-| GitHub repository and documentation | 10% | README, setup, screenshots, API, QA, and Code0 evidence are prepared locally. The complete commit and public repository are still pending. [README](../README.md) · [Deployment and release guide](DEPLOYMENT.md) |
+| GitHub repository and documentation | 10% | README, setup, screenshots, API, QA, and Code0 evidence are prepared locally. The final audit records the release evidence. [Submission audit](SUBMISSION_AUDIT.md) · [README](../README.md) · [Deployment and release guide](DEPLOYMENT.md) |
 | Independent understanding | 5% | The author's independent Phase 6A run is recorded. The candidate can use the review questions and source to explain edge direction, why 100% alone is insufficient, and why approval writes to both the project and change request. [Independent verification](CODE0_USAGE.md#4-phase-6a--debugging-and-regression-corrections) · [Review questions](PHASE7A_REVIEW.md#ten-technical-interview-questions) |
 
 ## Open items and scope
 
-- **Required for submission.** Create a complete release commit, publish the public repository, and send its URL within the assessment window. Local verification applies to the current working-tree candidate.
+- **Submission deadline.** The author must send the public repository URL within 72 hours of the assessment email. The final audit covers the complete release candidate.
 - **Project release goals.** Hosted demo URLs, hosted smoke checks, and CI evidence for the release commit are pending. The supplied recruitment requirements accept screenshots or a short demonstration and do not separately require hosting or CI.
 - **Historical blueprint differences.** The draft includes an explicit block/cancel lifecycle, blocked-change navigation, criticality-weighted impact levels, wider stored snapshot fields, and templates tailored by change type. The application uses computed blockers, direct/indirect levels, a narrower revisioned snapshot, and service-type templates. Generated mandatory checks are protected from deletion or weakening. These are scope differences in the project blueprint, not additional recruitment email requirements. [Blueprint](PROJECT_REQUIREMENTS.md) · [Phase 7 review differences](PHASE7A_REVIEW.md#medium--m1--requirements-and-implemented-contracts-diverge)

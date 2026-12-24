@@ -105,7 +105,7 @@ npm run format:check
 npm run build
 ```
 
-`npm run test:server` and `npm run test:client` run the suites separately. The default backend test harness starts an isolated MongoDB replica set and needs loopback socket access and a supported MongoDB binary. The frontend production output is `client/dist/`. The Phase 9 local run passed 62 backend and 18 frontend tests, lint, formatting, and the build. [Phase 9 verification](docs/TESTING_REPORT.md#phase-9-verification)
+`npm run test:server` and `npm run test:client` run the suites separately. The default backend test harness starts an isolated MongoDB replica set and needs loopback socket access and a supported MongoDB binary. The frontend production output is `client/dist/`. The final local run passed 62 backend and 18 frontend tests, lint, formatting, and the build. [Final submission audit](docs/SUBMISSION_AUDIT.md)
 
 ## Deployment
 

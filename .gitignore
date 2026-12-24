@@ -31,3 +31,11 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+
+# Local AI tooling and temporary files
+.agents/
+.claude/
+.codex/
+.cursor/
+.tmp/
+*.tmp
