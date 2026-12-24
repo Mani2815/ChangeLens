@@ -10,9 +10,17 @@ export function NotFoundPage() {
         title="Page not found"
         description="The page or resource URL does not exist. Return to the Projects workspace to continue."
         action={
-          <Link to="/projects">
-            <Button>Go to Projects</Button>
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Link to="/">
+              <Button variant="secondary">Home</Button>
+            </Link>
+            <Link to="/demo">
+              <Button variant="secondary">Demo Preview</Button>
+            </Link>
+            <Link to="/projects">
+              <Button>Go to Projects</Button>
+            </Link>
+          </div>
         }
       />
     </div>

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Lock } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ClipboardPaste, Eye, EyeOff, Lock } from 'lucide-react';
 import { fetchHealthStatus } from '../../services/healthService.js';
 import {
   clearDemoAccessKey,
@@ -34,12 +35,16 @@ export function DemoAccessGate({ children }) {
   const [accessProtected, setAccessProtected] = useState(false);
   const [initialHealth, setInitialHealth] = useState(null);
   const [keyInput, setKeyInput] = useState('');
+  const [showKey, setShowKey] = useState(false);
+  const [pasteFeedback, setPasteFeedback] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const lockDemo = useCallback(() => {
     clearDemoAccessKey();
     setKeyInput('');
+    setShowKey(false);
+    setPasteFeedback('');
     setError('');
     setStatus('locked');
   }, []);
@@ -109,11 +114,13 @@ export function DemoAccessGate({ children }) {
 
     setSubmitting(true);
     setError('');
+    setPasteFeedback('');
     setDemoAccessKey(candidate);
 
     try {
       await listProjects();
       setKeyInput('');
+      setShowKey(false);
       setStatus('open');
     } catch (err) {
       clearDemoAccessKey();
@@ -124,6 +131,27 @@ export function DemoAccessGate({ children }) {
       );
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handlePasteKey = async () => {
+    setError('');
+    setPasteFeedback('');
+    if (!navigator?.clipboard?.readText) {
+      setError('Clipboard access is unavailable in this browser. Paste manually with Ctrl/Cmd+V.');
+      return;
+    }
+
+    try {
+      const text = (await navigator.clipboard.readText()).trim();
+      if (!text) {
+        setError('Clipboard is empty. Copy the demo access key first.');
+        return;
+      }
+      setKeyInput(text);
+      setPasteFeedback('Access key pasted from clipboard. Press Enter or click Unlock Workspace.');
+    } catch {
+      setError('Clipboard permission was denied. Paste manually with Ctrl/Cmd+V.');
     }
   };
 
@@ -142,47 +170,99 @@ export function DemoAccessGate({ children }) {
 
   if (status === 'locked') {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
-        <Card className="w-full max-w-md p-6 space-y-5 shadow-sm">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-md bg-[#4F46E5] text-white flex items-center justify-center shrink-0">
-              <Lock className="w-4 h-4" aria-hidden="true" />
-            </div>
-            <div>
-              <h1 className="text-base font-semibold text-[#0F172A]">ChangeLens Demo Access</h1>
-              <p className="text-xs text-[#64748B]">
-                This demo workspace is restricted to authorized reviewers.
-              </p>
-            </div>
+      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-4">
+        <div className="w-full max-w-md space-y-4">
+          <div className="flex items-center justify-between text-xs">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1 text-slate-600 hover:text-[#0F172A] transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              Back to home
+            </Link>
+            <Link to="/demo" className="font-medium text-[#4F46E5] hover:underline">
+              Explore read-only demo
+            </Link>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-            <FormField id="demo-access-key" label="Access Key" required error={error}>
-              <input
+          <Card className="w-full p-6 space-y-5 shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-md bg-[#4F46E5] text-white flex items-center justify-center shrink-0">
+                <Lock className="w-4 h-4" aria-hidden="true" />
+              </div>
+              <div>
+                <h1 className="text-base font-semibold text-[#0F172A]">ChangeLens Demo Access</h1>
+                <p className="text-xs text-[#64748B]">
+                  This demo workspace is restricted to authorized reviewers.
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              <FormField
                 id="demo-access-key"
-                type="password"
-                autoComplete="off"
-                value={keyInput}
-                onChange={(e) => {
-                  setKeyInput(e.target.value);
-                  setError('');
-                }}
-                placeholder="Enter demo access key"
-                aria-invalid={Boolean(error)}
-                className={inputClassName}
-              />
-            </FormField>
+                label="Access Key"
+                required
+                error={error}
+                hint={pasteFeedback || 'Press Enter after entering the key to unlock.'}
+              >
+                <div className="relative flex items-center">
+                  <input
+                    id="demo-access-key"
+                    type={showKey ? 'text' : 'password'}
+                    autoComplete="off"
+                    autoFocus
+                    value={keyInput}
+                    onChange={(e) => {
+                      setKeyInput(e.target.value);
+                      setError('');
+                      setPasteFeedback('');
+                    }}
+                    placeholder="Enter demo access key"
+                    aria-invalid={Boolean(error)}
+                    className={`${inputClassName} pr-20`}
+                  />
+                  <div className="absolute right-1.5 flex items-center gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setShowKey((prev) => !prev)}
+                      aria-label={showKey ? 'Hide access key' : 'Show access key'}
+                      title={showKey ? 'Hide access key' : 'Show access key'}
+                      className="p-1.5 rounded text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+                    >
+                      {showKey ? (
+                        <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                      ) : (
+                        <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </FormField>
 
-            <Button type="submit" loading={submitting} className="w-full">
-              Unlock Workspace
-            </Button>
-          </form>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={handlePasteKey}
+                  disabled={submitting}
+                  className="sm:w-auto shrink-0"
+                >
+                  <ClipboardPaste className="w-3.5 h-3.5" aria-hidden="true" />
+                  Paste Access Key
+                </Button>
+                <Button type="submit" loading={submitting} className="flex-1">
+                  Unlock Workspace
+                </Button>
+              </div>
+            </form>
 
-          <p className="text-[11px] text-[#64748B] leading-relaxed">
-            Synthetic demo data only. Access is enforced server-side on every protected API route;
-            keys are held only in browser session storage for this tab.
-          </p>
-        </Card>
+            <p className="text-[11px] text-[#64748B] leading-relaxed">
+              Synthetic demo data only. Access is enforced server-side on every protected API route;
+              keys are held only in browser session storage for this tab.
+            </p>
+          </Card>
+        </div>
       </div>
     );
   }

@@ -1,7 +1,16 @@
 # ChangeLens — Production Configuration & Restricted Demo Deployment Guide
 
 **Date:** 2026-12-24  
-**Status:** Production configuration & restricted demo access implemented locally — **live cloud deployment pending external account access and GitHub remote setup.**
+**Status:** Live production deployment active on Vercel, Railway, and MongoDB Atlas. Public landing page (`/`) and synthetic read-only demo preview (`/demo`) are open; persistent workspace (`/projects`) and all non-health `/api/*` routes are protected by `DEMO_ACCESS_KEY`.
+
+| Target | Live URL |
+| --- | --- |
+| Frontend (Vercel) | https://change-lens-nine.vercel.app |
+| Public Read-Only Demo | https://change-lens-nine.vercel.app/demo |
+| Protected Workspace | https://change-lens-nine.vercel.app/projects |
+| Backend API (Railway) | https://changelens-production-00ecb394.up.railway.app |
+| Health Probe | https://changelens-production-00ecb394.up.railway.app/api/health |
+| GitHub Repository | https://github.com/Mani2815/ChangeLens |
 
 > **Security Posture:** Do **not** deploy ChangeLens as an unrestricted public writable app. In `NODE_ENV=production`, the server enforces `DEMO_ACCESS_KEY` (minimum 16 characters), explicit HTTPS `CLIENT_ORIGIN`, and a replica-set `MONGODB_URI` — refusing to boot if any requirement is missing.
 
@@ -126,16 +135,16 @@ Right now, many Phase 4–8 files are uncommitted in the local checkout and no G
 
 | Check | Status | Details |
 |---|---|---|
-| Backend tests (`npm --prefix server test`) | **Passed** | 6 files, **62/62 passed** (includes `approvalIntegrity.test.js` replica-set race suite + `DEMO_ACCESS_KEY` tests) |
-| Frontend tests (`npm --prefix client test`) | **Passed** | 3 files, **18/18 passed** (`App.test.jsx`: 4, `workflows.test.jsx`: 13, `demoAccess.test.jsx`: 1) |
+| Backend tests (`npm --prefix server test`) | **Passed** | 6 files, **63/63 passed** (includes `approvalIntegrity.test.js`, `DEMO_ACCESS_KEY` tests, and idempotent `seedDemoProjects` for TalentHub + ShopFlow) |
+| Frontend tests (`npm --prefix client test`) | **Passed** | 4 files, **21/21 passed** (`App.test.jsx`: 4, `workflows.test.jsx`: 13, `demoAccess.test.jsx`: 2, `landingAndDemo.test.jsx`: 2) |
 | Lint (`npm run lint`) | **Passed** | 0 errors, 0 warnings |
 | Format (`npm run format:check`) | **Passed** | All matched files formatted |
-| Production build (`npm run build`) | **Passed** | `vite v6.4.6`, built in `1.32s` (`dist/assets/index-B2N4Q5cw.js` 620.95 kB / 202.07 kB gzip) |
-| Manifests & secret hygiene | **Passed** | `client/vercel.json` and `server/railway.json` valid JSON; `.env` & `client/dist/` ignored; zero real credentials |
-| Live MongoDB Atlas provisioning | **Not Executed (Manual Action Required)** | No Atlas credentials available in workspace |
-| Live Railway deployment | **Not Executed (Manual Action Required)** | `railway` CLI not installed; no account access |
-| Live Vercel deployment | **Not Executed (Manual Action Required)** | `vercel whoami` prompted interactive login; no remote Git repo configured |
-| Live URLs | **Pending deployment** | No live URLs claimed |
+| Production build (`npm run build`) | **Passed** | `vite v6.4.6`, built in `1.16s` (`dist/assets/index-BQ36CH7m.js` 660.04 kB / 209.70 kB gzip) |
+| Client bundle secret scan | **Passed** | Zero `MONGODB_URI`, `DEMO_ACCESS_KEY`, or token strings in `client/dist/` |
+| Live Railway health probe | **Passed** | `GET /api/health` → `200`, `status: "healthy"`, `database: "connected"`, `accessProtected: true` |
+| Live unauthorized API check | **Passed** | `GET /api/projects` (no key & wrong key) → `401 DEMO_ACCESS_REQUIRED` |
+| Live Vercel frontend root | **Passed** | `GET https://change-lens-nine.vercel.app` → `HTTP/2 200` |
+| Redeploy & ShopFlow demo seed | **Pending push** | Push `main` to trigger Vercel/Railway redeploy; run `ALLOW_PRODUCTION_SEED=true npm --prefix server run seed` against the dedicated demo database |
 
 ---
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
+  Eye,
   FolderKanban,
   GitBranch,
   GitPullRequest,
@@ -143,7 +144,7 @@ export function AppShell() {
   const sidebarContent = (
     <div className="flex flex-col h-full">
       <div className="h-14 px-4 flex items-center justify-between border-b border-[#E2E8F0]">
-        <Link to="/projects" className="flex items-center gap-2.5 min-w-0">
+        <Link to="/" className="flex items-center gap-2.5 min-w-0">
           <div
             aria-hidden="true"
             className="w-7 h-7 rounded-md bg-[#4F46E5] text-white text-xs font-semibold flex items-center justify-center shrink-0"
@@ -191,10 +192,16 @@ export function AppShell() {
           <p className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
             Workspace
           </p>
-          <NavLink to="/projects" end className={navLinkClass}>
-            <FolderKanban className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Projects</span>
-          </NavLink>
+          <div className="space-y-0.5">
+            <NavLink to="/projects" end className={navLinkClass}>
+              <FolderKanban className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Projects</span>
+            </NavLink>
+            <NavLink to="/demo" className={navLinkClass}>
+              <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Demo Preview</span>
+            </NavLink>
+          </div>
         </div>
 
         {selectedProjectId && (

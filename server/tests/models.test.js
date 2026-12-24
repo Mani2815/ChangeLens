@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ChangeRequest, Dependency, Project, Service } from '../src/models/index.js';
-import { seedTalentHub } from '../scripts/seed.js';
+import { seedDemoProjects, seedTalentHub } from '../scripts/seed.js';
 import {
   assertSafeTestDatabase,
   clearTestDatabase,
@@ -543,6 +543,55 @@ describe('MongoDB models, indexes, validation, and seed integrity', () => {
       expect(changeRequests[0].validationChecks).toHaveLength(0);
       expect(changeRequests[0].activityHistory).toHaveLength(1);
       expect(changeRequests[0].activityHistory[0].action).toBe('change_request_created');
+    });
+
+    it('seeds both TalentHub and ShopFlow demo projects idempotently without fake evidence', async () => {
+      const firstRun = await seedDemoProjects();
+      expect(firstRun.talentHub).toMatchObject({
+        projectName: 'TalentHub',
+        projectCreated: true,
+        servicesCreated: 6,
+        dependenciesCreated: 7,
+        changeRequestsCreated: 2,
+      });
+      expect(firstRun.shopFlow).toMatchObject({
+        projectName: 'ShopFlow',
+        projectCreated: true,
+        servicesCreated: 6,
+        dependenciesCreated: 6,
+        changeRequestsCreated: 1,
+      });
+
+      const secondRun = await seedDemoProjects();
+      expect(secondRun.talentHub).toMatchObject({
+        projectCreated: false,
+        servicesCreated: 0,
+        dependenciesCreated: 0,
+        changeRequestsCreated: 0,
+      });
+      expect(secondRun.shopFlow).toMatchObject({
+        projectCreated: false,
+        servicesCreated: 0,
+        dependenciesCreated: 0,
+        changeRequestsCreated: 0,
+      });
+
+      const [projects, services, deps, changeRequests] = await Promise.all([
+        Project.find(),
+        Service.find(),
+        Dependency.find(),
+        ChangeRequest.find(),
+      ]);
+
+      expect(projects).toHaveLength(2);
+      expect(services).toHaveLength(12);
+      expect(deps).toHaveLength(13);
+      expect(changeRequests).toHaveLength(3);
+      for (const cr of changeRequests) {
+        expect(cr.status).toBe('draft');
+        expect(cr.impactSnapshot).toBeNull();
+        expect(cr.validationChecks).toHaveLength(0);
+      }
     });
   });
 });

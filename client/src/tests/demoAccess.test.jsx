@@ -53,7 +53,9 @@ describe('Restricted demo access gate', () => {
     projectsApi.listProjects.mockRejectedValueOnce({
       response: { status: 401, data: { error: { code: 'DEMO_ACCESS_REQUIRED' } } },
     });
-    fireEvent.change(screen.getByLabelText(/access key/i), { target: { value: 'wrong-key' } });
+    fireEvent.change(screen.getByLabelText(/access key/i, { selector: 'input' }), {
+      target: { value: 'wrong-key' },
+    });
     fireEvent.click(screen.getByRole('button', { name: /unlock workspace/i }));
 
     await waitFor(() => {
@@ -63,7 +65,7 @@ describe('Restricted demo access gate', () => {
 
     // Valid key unlocks the workspace and stores the key in sessionStorage.
     projectsApi.listProjects.mockResolvedValue([]);
-    fireEvent.change(screen.getByLabelText(/access key/i), {
+    fireEvent.change(screen.getByLabelText(/access key/i, { selector: 'input' }), {
       target: { value: 'valid-demo-passkey-12345' },
     });
     fireEvent.click(screen.getByRole('button', { name: /unlock workspace/i }));
@@ -79,5 +81,63 @@ describe('Restricted demo access gate', () => {
       expect(screen.getByText('ChangeLens Demo Access')).toBeInTheDocument();
     });
     expect(getDemoAccessKey()).toBe('');
+  });
+
+  it('supports show/hide password toggle, paste access key button, and Enter-key submission', async () => {
+    healthService.fetchHealthStatus.mockResolvedValue({
+      success: true,
+      data: {
+        application: 'ChangeLens',
+        status: 'healthy',
+        api: 'available',
+        environment: 'production',
+        database: 'connected',
+        accessProtected: true,
+        timestamp: '2026-12-24T06:00:00.000Z',
+      },
+    });
+    projectsApi.listProjects.mockResolvedValue([]);
+
+    const readTextMock = vi.fn().mockResolvedValue('pasted-demo-key-67890');
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { readText: readTextMock },
+      configurable: true,
+    });
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText('ChangeLens Demo Access')).toBeInTheDocument();
+    });
+
+    // Links to public landing and read-only demo are present
+    expect(screen.getByRole('link', { name: /back to home/i })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: /explore read-only demo/i })).toHaveAttribute(
+      'href',
+      '/demo'
+    );
+
+    const input = screen.getByLabelText(/access key/i, { selector: 'input' });
+    expect(input).toHaveAttribute('type', 'password');
+
+    // Show / hide toggle
+    fireEvent.click(screen.getByRole('button', { name: /show access key/i }));
+    expect(input).toHaveAttribute('type', 'text');
+    fireEvent.click(screen.getByRole('button', { name: /hide access key/i }));
+    expect(input).toHaveAttribute('type', 'password');
+
+    // Paste Access Key populates input
+    fireEvent.click(screen.getByRole('button', { name: /paste access key/i }));
+    await waitFor(() => {
+      expect(input).toHaveValue('pasted-demo-key-67890');
+    });
+    expect(screen.getByText(/access key pasted from clipboard/i)).toBeInTheDocument();
+
+    // Enter-key submission unlocks workspace
+    fireEvent.submit(input.closest('form'));
+    await waitFor(() => {
+      expect(screen.getByText('No projects yet')).toBeInTheDocument();
+    });
+    expect(getDemoAccessKey()).toBe('pasted-demo-key-67890');
   });
 });

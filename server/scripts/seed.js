@@ -107,24 +107,133 @@ const DEMO_CHANGE_REQUEST = {
   status: 'draft',
 };
 
+const TALENTHUB_API_CHANGE_REQUEST = {
+  title: 'Update candidate application payload contract on Hiring API',
+  description:
+    'Simulated demo scenario (draft): API contract change renaming optional referral fields and returning structured validation errors on application submission.',
+  targetService: 'Hiring API',
+  changeType: 'api_modification',
+  priority: 'high',
+  status: 'draft',
+};
+
+const SHOPFLOW_PROJECT = {
+  name: 'ShopFlow',
+  description:
+    'E-commerce Platform — fictional simulated topology for ChangeLens demo. No external systems connected.',
+  status: 'active',
+};
+
+const SHOPFLOW_SERVICES = [
+  {
+    name: 'Storefront',
+    description: 'Customer-facing web app for browsing products, cart management, and checkout.',
+    type: 'frontend',
+    criticality: 'critical',
+  },
+  {
+    name: 'Product Catalog API',
+    description: 'Serves product listings, pricing, search, and stock availability metadata.',
+    type: 'backend',
+    criticality: 'high',
+  },
+  {
+    name: 'Order Service',
+    description: 'Coordinates checkout, order lifecycle, payment capture, and fulfillment events.',
+    type: 'backend',
+    criticality: 'critical',
+  },
+  {
+    name: 'Payment Service',
+    description:
+      'Simulated external payment gateway adapter handling authorizations, captures, and refunds.',
+    type: 'external_service',
+    criticality: 'critical',
+  },
+  {
+    name: 'Inventory Database',
+    description:
+      'Primary stock and reservation ledger for SKU quantities and warehouse allocations.',
+    type: 'database',
+    criticality: 'high',
+  },
+  {
+    name: 'Notification Service',
+    description:
+      'Simulated external service for order confirmations, shipping updates, and payment alerts.',
+    type: 'external_service',
+    criticality: 'medium',
+  },
+];
+
+// A -> B means A depends on B.
+const SHOPFLOW_DEPENDENCIES = [
+  {
+    source: 'Storefront',
+    target: 'Product Catalog API',
+    type: 'API',
+    description: 'Loads product listings and availability.',
+  },
+  {
+    source: 'Storefront',
+    target: 'Order Service',
+    type: 'API',
+    description: 'Submits checkouts and reads order status.',
+  },
+  {
+    source: 'Product Catalog API',
+    target: 'Inventory Database',
+    type: 'data',
+    description: 'Queries SKU availability counts.',
+  },
+  {
+    source: 'Order Service',
+    target: 'Inventory Database',
+    type: 'data',
+    description: 'Reserves and decrements SKU stock during checkout.',
+  },
+  {
+    source: 'Order Service',
+    target: 'Payment Service',
+    type: 'integration',
+    description: 'Authorizes and captures customer payments.',
+  },
+  {
+    source: 'Order Service',
+    target: 'Notification Service',
+    type: 'integration',
+    description: 'Dispatches order confirmation and status notifications.',
+  },
+];
+
+const SHOPFLOW_CHANGE_REQUEST = {
+  title: 'Add warehouse reservation lock columns to Inventory Database',
+  description:
+    'Simulated demo scenario (draft): database schema change adding atomic reservation-lock columns so concurrent checkouts do not oversell limited stock.',
+  targetService: 'Inventory Database',
+  changeType: 'database_schema_change',
+  priority: 'high',
+  status: 'draft',
+};
+
 /**
- * Idempotently seeds the TalentHub sample project without deleting or duplicating records.
- * Creates zero fake impact analysis snapshots or completed validation results.
+ * Helper to idempotently seed a fictional project, services, dependencies, and draft change requests.
+ * Never deletes existing data and never seeds fake impact snapshots or completed test results.
  */
-export const seedTalentHub = transactional(async function seedTalentHub() {
-  const projectKey = normalizeName(DEMO_PROJECT.name);
+async function seedProjectTopology({ projectDef, servicesDef, dependenciesDef, changeRequests }) {
+  const projectKey = normalizeName(projectDef.name);
   let project = await Project.findOne({ nameNormalized: projectKey });
   let projectCreated = false;
 
   if (!project) {
-    project = await Project.create(DEMO_PROJECT);
+    project = await Project.create(projectDef);
     projectCreated = true;
   }
 
   const serviceMap = new Map();
   let servicesCreated = 0;
 
-  for (const svcDef of DEMO_SERVICES) {
+  for (const svcDef of servicesDef) {
     const key = normalizeName(svcDef.name);
     let service = await Service.findOne({ projectId: project._id, nameNormalized: key });
     if (!service) {
@@ -136,7 +245,7 @@ export const seedTalentHub = transactional(async function seedTalentHub() {
 
   let dependenciesCreated = 0;
 
-  for (const depDef of DEMO_DEPENDENCIES) {
+  for (const depDef of dependenciesDef) {
     const sourceService = serviceMap.get(depDef.source);
     const targetService = serviceMap.get(depDef.target);
 
@@ -162,42 +271,102 @@ export const seedTalentHub = transactional(async function seedTalentHub() {
     await Project.updateOne({ _id: project._id }, { $inc: { graphRevision: 1 } });
   }
 
-  const targetService = serviceMap.get(DEMO_CHANGE_REQUEST.targetService);
-  let changeRequestCreated = false;
+  let changeRequestsCreated = 0;
 
-  const existingChangeRequest = await ChangeRequest.findOne({
-    projectId: project._id,
-    title: DEMO_CHANGE_REQUEST.title,
-  });
-
-  if (!existingChangeRequest) {
-    await ChangeRequest.create({
+  for (const crDef of changeRequests) {
+    const targetService = serviceMap.get(crDef.targetService);
+    const existingChangeRequest = await ChangeRequest.findOne({
       projectId: project._id,
-      targetServiceId: targetService._id,
-      title: DEMO_CHANGE_REQUEST.title,
-      description: DEMO_CHANGE_REQUEST.description,
-      changeType: DEMO_CHANGE_REQUEST.changeType,
-      priority: DEMO_CHANGE_REQUEST.priority,
-      status: DEMO_CHANGE_REQUEST.status,
-      impactSnapshot: null,
-      validationChecks: [],
-      activityHistory: [
-        {
-          action: 'change_request_created',
-          description: 'Draft change request created by seed script.',
-        },
-      ],
+      title: crDef.title,
     });
-    changeRequestCreated = true;
+
+    if (!existingChangeRequest) {
+      await ChangeRequest.create({
+        projectId: project._id,
+        targetServiceId: targetService._id,
+        title: crDef.title,
+        description: crDef.description,
+        changeType: crDef.changeType,
+        priority: crDef.priority,
+        status: crDef.status,
+        impactSnapshot: null,
+        validationChecks: [],
+        activityHistory: [
+          {
+            action: 'change_request_created',
+            description: 'Draft simulated scenario created by seed script.',
+          },
+        ],
+      });
+      changeRequestsCreated += 1;
+    }
   }
 
   return {
     projectId: project._id.toString(),
+    projectName: project.name,
     projectCreated,
     servicesCreated,
     dependenciesCreated,
-    changeRequestCreated,
+    changeRequestsCreated,
   };
+}
+
+/**
+ * Idempotently seeds the TalentHub sample project without deleting or duplicating records.
+ * Creates zero fake impact analysis snapshots or completed validation results.
+ */
+export const seedTalentHub = transactional(async function seedTalentHub() {
+  const result = await seedProjectTopology({
+    projectDef: DEMO_PROJECT,
+    servicesDef: DEMO_SERVICES,
+    dependenciesDef: DEMO_DEPENDENCIES,
+    changeRequests: [DEMO_CHANGE_REQUEST],
+  });
+
+  return {
+    projectId: result.projectId,
+    projectCreated: result.projectCreated,
+    servicesCreated: result.servicesCreated,
+    dependenciesCreated: result.dependenciesCreated,
+    changeRequestCreated: result.changeRequestsCreated > 0,
+  };
+});
+
+/**
+ * Idempotently seeds the ShopFlow e-commerce sample project with direct and indirect dependencies.
+ * Creates zero fake impact snapshots or completed validation results.
+ */
+export const seedShopFlow = transactional(async function seedShopFlow() {
+  return seedProjectTopology({
+    projectDef: SHOPFLOW_PROJECT,
+    servicesDef: SHOPFLOW_SERVICES,
+    dependenciesDef: SHOPFLOW_DEPENDENCIES,
+    changeRequests: [SHOPFLOW_CHANGE_REQUEST],
+  });
+});
+
+/**
+ * Idempotently seeds all demo projects:
+ * - TalentHub (original schema change draft + API contract change draft)
+ * - ShopFlow (e-commerce topology + Inventory Database schema change draft)
+ * Preserves existing records and never seeds fabricated test outcomes.
+ */
+export const seedDemoProjects = transactional(async function seedDemoProjects() {
+  const talentHub = await seedProjectTopology({
+    projectDef: DEMO_PROJECT,
+    servicesDef: DEMO_SERVICES,
+    dependenciesDef: DEMO_DEPENDENCIES,
+    changeRequests: [DEMO_CHANGE_REQUEST, TALENTHUB_API_CHANGE_REQUEST],
+  });
+  const shopFlow = await seedProjectTopology({
+    projectDef: SHOPFLOW_PROJECT,
+    servicesDef: SHOPFLOW_SERVICES,
+    dependenciesDef: SHOPFLOW_DEPENDENCIES,
+    changeRequests: [SHOPFLOW_CHANGE_REQUEST],
+  });
+
+  return { talentHub, shopFlow };
 });
 
 async function runCli() {
@@ -224,8 +393,8 @@ async function runCli() {
   }
 
   try {
-    const summary = await seedTalentHub();
-    console.log('[Seed] TalentHub seed completed safely:', JSON.stringify(summary));
+    const summary = await seedDemoProjects();
+    console.log('[Seed] Demo projects seed completed safely:', JSON.stringify(summary));
   } finally {
     await disconnectDatabase();
   }

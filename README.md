@@ -1,6 +1,10 @@
 # ChangeLens
 
+**Live App:** [change-lens-nine.vercel.app](https://change-lens-nine.vercel.app) · **Read-Only Demo:** [/demo](https://change-lens-nine.vercel.app/demo) · **API Health:** [changelens-production-00ecb394.up.railway.app/api/health](https://changelens-production-00ecb394.up.railway.app/api/health) · **Source:** [github.com/Mani2815/ChangeLens](https://github.com/Mani2815/ChangeLens)
+
 ChangeLens helps engineering teams see which services may be affected by a change, record manual verification, and decide whether the change is ready for release. It is a MERN application built for the Frigga Cloud Private Limited software developer intern assessment.
+
+The public landing page (`/`) and interactive read-only preview (`/demo`) use synthetic sample data with zero passkey required. The persistent live workspace (`/projects`) remains protected server-side by `DEMO_ACCESS_KEY`.
 
 When an API contract or database schema changes, the team may know the immediate consumer and still miss a service several hops away. ChangeLens turns a project’s dependency map into an impact report, links each potentially affected service to a checklist, and records the release decision with its evidence.
 
@@ -94,7 +98,12 @@ npm run seed
 npm run dev
 ```
 
-Open [the local workspace](http://localhost:5173) or check [API health](http://localhost:5001/api/health). The seed is safe to rerun. It adds the fictional TalentHub project with six services, seven dependencies, and a draft request on an empty database. Run analysis and record outcomes through the UI. Use `npm run dev:server` and `npm run dev:client` to start the processes separately. If port 5001 is occupied, set a free `PORT` in `server/.env` and update `VITE_API_BASE_URL` in `client/.env` to match.
+Open [the local workspace](http://localhost:5173) or check [API health](http://localhost:5001/api/health). The seed is safe to rerun and populates two fictional demo projects on an empty database:
+
+- **TalentHub** (Recruitment Management Platform) — six services, seven dependencies, and two draft change requests (`User Database` schema change and `Hiring API` contract change).
+- **ShopFlow** (E-commerce Platform) — six services, six dependencies, and one draft change request (`Inventory Database` schema change demonstrating direct and indirect blast radius).
+
+All seeded requests start as drafts with zero fabricated analysis snapshots or completed validation evidence. Run analysis and record outcomes through the UI. Use `npm run dev:server` and `npm run dev:client` to start the processes separately. If port 5001 is occupied, set a free `PORT` in `server/.env` and update `VITE_API_BASE_URL` in `client/.env` to match.
 
 ## Quality checks
 
@@ -105,11 +114,18 @@ npm run format:check
 npm run build
 ```
 
-`npm run test:server` and `npm run test:client` run the suites separately. The default backend test harness starts an isolated MongoDB replica set and needs loopback socket access and a supported MongoDB binary. The frontend production output is `client/dist/`. The final local run passed 62 backend and 18 frontend tests, lint, formatting, and the build. [Final submission audit](docs/SUBMISSION_AUDIT.md)
+`npm run test:server` and `npm run test:client` run the suites separately. The default backend test harness starts an isolated MongoDB replica set and needs loopback socket access and a supported MongoDB binary. The frontend production output is `client/dist/`. The latest local verification passed **63 backend tests (6 files)** and **21 frontend tests (4 files)**, lint, formatting, and the build. [Final submission audit](docs/SUBMISSION_AUDIT.md)
 
 ## Deployment
 
-The repository includes configuration for a restricted Vercel frontend, Railway API, and dedicated MongoDB Atlas demo database. Set the exact frontend HTTPS origin, MongoDB URI, and shared demo access key on the API. Supply the API URL as the public frontend build setting. Use fictional data and share the passkey separately with evaluators. Hosted deployment and live demo links are pending. [Deployment guide](docs/DEPLOYMENT.md)
+Live deployments are active on Vercel (frontend), Railway (API), and MongoDB Atlas (dedicated demo replica set):
+
+- **Landing page:** [change-lens-nine.vercel.app](https://change-lens-nine.vercel.app)
+- **Public read-only demo preview:** [change-lens-nine.vercel.app/demo](https://change-lens-nine.vercel.app/demo)
+- **Protected workspace:** [change-lens-nine.vercel.app/projects](https://change-lens-nine.vercel.app/projects) (protected by `DEMO_ACCESS_KEY`, shared separately with evaluators)
+- **Backend health check:** [changelens-production-00ecb394.up.railway.app/api/health](https://changelens-production-00ecb394.up.railway.app/api/health)
+
+Direct API calls to protected routes return `401 DEMO_ACCESS_REQUIRED` without a valid key. Never commit or place `DEMO_ACCESS_KEY` in `VITE_*` variables. [Deployment guide](docs/DEPLOYMENT.md)
 
 ## AI development experience
 
