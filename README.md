@@ -1,167 +1,123 @@
 # ChangeLens
 
-**Dependency-Aware Software Change Impact & Validation Platform**
+ChangeLens helps engineering teams see which services may be affected by a change, record manual verification, and decide whether the change is ready for release. It is a MERN application built for the Frigga Cloud Private Limited software developer intern assessment.
 
-ChangeLens is an original standalone MERN-stack engineering tool developed for the **Frigga Cloud Labs Software Developer Intern** technical assessment. It helps software teams model service dependencies, analyze the potential blast radius of changes, coordinate manual validation checklists, and enforce evidence-backed release readiness gates.
+When an API contract or database schema changes, the team may know the immediate consumer and still miss a service several hops away. ChangeLens turns a project’s dependency map into an impact report, links each potentially affected service to a checklist, and records the release decision with its evidence.
 
-> **Current Status:** **Phase 1 Complete — MERN Project Initialization.**  
-> Core domain features (projects, services, dependency graph, change requests, BFS impact analysis, validation checklists, release readiness, and dashboard) are **planned** for Phases 2–4 and are not implemented yet.
+## Workflow
 
----
+1. **Model the system.** Create a project, register services in the catalog, and connect consumers to their dependencies in the interactive graph.
+2. **Analyze a change.** Open a change request for a target service. Run impact analysis to see direct and indirect dependents and a shortest dependency path for each.
+3. **Record verification.** Work through the required checks generated for the target and affected services. Add custom required or optional checks and record results.
+4. **Review and approve.** Inspect readiness gates, blocking reasons, and activity history. The server checks the current evidence before approving and locking the request.
 
-## Planned Technology Stack
+The project dashboard summarizes services, dependencies, change requests, validation progress, and recent activity.
 
-| Layer | Technologies |
-|---|---|
-| **Frontend** | React 18, Vite, JavaScript (ESM), Tailwind CSS v4, React Router, Axios *(React Flow planned for Phase 4)* |
-| **Backend** | Node.js, Express.js, JavaScript (ESM), Mongoose, MongoDB Atlas, Zod, Helmet, CORS, dotenv |
-| **Testing & Quality** | Vitest, Supertest, React Testing Library, ESLint, Prettier, Postman *(Phase 5)*, GitHub Actions *(CI expansion in later phases)* |
-| **Deployment (Planned)** | Vercel (frontend), Render (backend), MongoDB Atlas (database) |
+![TalentHub project dashboard with topology metrics and release activity](docs/screenshots/dashboard.png)
 
----
+![Interactive dependency graph for the six fictional TalentHub services](docs/screenshots/dependency-graph.png)
 
-## Current Project Structure
+[Full screenshot gallery and local demo walkthrough](docs/screenshots/README.md) · [Change impact and readiness view](docs/screenshots/change-details.png) · [Validation checklist](docs/screenshots/validation-checklist.png)
+
+## Stack and architecture
+
+| Layer | Tools |
+| --- | --- |
+| Web client | React, React Router, Vite, Tailwind CSS, React Flow, Axios |
+| API | Node.js, Express, Zod, Helmet, CORS |
+| Persistence | MongoDB, Mongoose, snapshot transactions |
+| Verification | Vitest, Supertest, React Testing Library, isolated MongoDB, ESLint, Prettier |
+
+```mermaid
+flowchart LR
+    UI["React pages and components"] --> HTTP["Axios client"]
+    HTTP --> API["Express /api"]
+    API --> Guard["Demo access gate and Zod validation"]
+    Guard --> Controllers["Controllers"]
+    Controllers --> Services["Domain services"]
+    Services --> Logic["Impact analysis, checklist and readiness"]
+    Services --> Models["Mongoose models"]
+    Models --> DB[("MongoDB replica set")]
+```
+
+Projects, services, and dependency edges have separate collections. A change request embeds its impact snapshot, checklist, and timeline. Topology changes and graph revision increments commit together. Approval uses a transaction that coordinates with graph and change request writes. [API reference](docs/API.md) · [Core logic](docs/CORE_LOGIC.md)
+
+### Reverse-dependency impact analysis
+
+An edge `A → B` means A depends on B. If B changes, the analysis follows a reverse adjacency map from B to its consumers. Breadth-first search visits each reachable consumer once and gives the shortest hop count. One hop is direct and two or more are indirect. Parent pointers reconstruct a path in dependency order, such as `Web → API → Database`. A separate iterative three-color DFS flags directed cycles and distinguishes them from converging paths. The graph traversals take O(V + E). Sorting for deterministic results and storing complete paths add work, with quadratic path output possible on a long chain. [Algorithm source](server/src/services/impactAnalysis.service.js)
+
+### Checklist and release readiness
+
+Analysis generates one protected, required manual check for the target and every affected service from service-type templates. Passed and failed results require a verification note. Rerunning unchanged analysis preserves current outcomes. Material request edits and stale graph snapshots require fresh analysis and evidence.
+
+Readiness is the rounded percentage of required checks passed, or zero when there are no required checks. Optional checks do not affect it. Approval requires an in-review request, a current snapshot, at least one required check, required coverage for the target and every affected service, and every required check passed. A rounded 100% score alone cannot authorize approval. [Checklist source](server/src/services/validationChecklist.service.js) · [Readiness source](server/src/services/readiness.service.js)
+
+## Repository layout
 
 ```text
-.
-├── client/
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── context/
-│   │   ├── hooks/
-│   │   ├── layouts/AppShell.jsx
-│   │   ├── pages/InitializationPage.jsx
-│   │   ├── services/
-│   │   │   ├── apiClient.js
-│   │   │   └── healthService.js
-│   │   ├── tests/
-│   │   │   ├── App.test.jsx
-│   │   │   └── setup.js
-│   │   ├── utils/
-│   │   ├── App.jsx
-│   │   ├── index.css
-│   │   └── main.jsx
-│   ├── .env.example
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.js
-├── server/
-│   ├── scripts/
-│   ├── src/
-│   │   ├── config/
-│   │   │   ├── db.js
-│   │   │   └── env.js
-│   │   ├── controllers/
-│   │   ├── middleware/
-│   │   │   ├── errorHandler.js
-│   │   │   └── notFound.js
-│   │   ├── models/
-│   │   ├── routes/health.routes.js
-│   │   ├── services/
-│   │   ├── utils/
-│   │   │   ├── AppError.js
-│   │   │   └── response.js
-│   │   ├── validators/
-│   │   └── app.js
-│   ├── tests/health.test.js
-│   ├── .env.example
-│   ├── package.json
-│   └── server.js
-├── docs/
-│   ├── PROJECT_REQUIREMENTS.md
-│   ├── ARCHITECTURE.md
-│   ├── IMPLEMENTATION_PLAN.md
-│   ├── TEST_PLAN.md
-│   ├── CODE0_EXPERIENCE.md
-│   └── UI_BLUEPRINT.md
-├── .github/workflows/
-├── eslint.config.js
-├── .prettierrc
-├── .gitignore
-└── package.json
+client/           React UI, API adapters, frontend tests, Vercel configuration
+server/
+  src/            Express routes, controllers, services, models, validators
+  scripts/        Fictional TalentHub seed
+  tests/          Unit, API, model, workflow and concurrency tests
+  railway.json    Backend start and health check configuration
+docs/             API reference, QA, review records, assessment evidence and screenshots
 ```
 
----
+## Run locally
 
-## Local Setup Instructions
+**Prerequisites** — Node.js 20.19 or newer, npm, and a transaction-capable MongoDB deployment for the app. Use a development Atlas replica set, or start a local `mongod` with `--replSet rs0 --bind_ip localhost` and a development data directory. Run `rs.initiate()` once in `mongosh` and wait for the node to become primary. Use a dedicated database for fictional data. Standalone MongoDB cannot run the write workflow.
 
-### Prerequisites
-- Node.js (v20+ recommended)
-- npm (v10+)
-- Git
-- MongoDB Atlas URI or local MongoDB instance *(optional during Phase 1 dev startup; required for database readiness and production)*
+Run from the repository root.
 
-### 1. Install Dependencies
 ```bash
-npm install
-npm --prefix server install
-npm --prefix client install
-```
-
-### 2. Configure Environment Variables
-Copy the example files (do **not** commit real `.env` files):
-```bash
+npm ci
+npm --prefix server ci
+npm --prefix client ci
 cp server/.env.example server/.env
 cp client/.env.example client/.env
 ```
 
-#### `server/.env.example`
-```env
-PORT=5000
-NODE_ENV=development
-MONGODB_URI=
-CLIENT_ORIGIN=http://localhost:5173
+Configure the replica set and set `MONGODB_URI` in `server/.env`. For a local replica set initialized as `rs0` on the default port, the credential-free development example is `mongodb://localhost:27017/changelens_dev?replicaSet=rs0`. The API initializes the application collections and indexes on connection.
+
+| File | Variable | Local configuration |
+| --- | --- | --- |
+| `server/.env` | `MONGODB_URI` | Connection URI for the application replica set database. Keep credentials server-side. |
+| `server/.env` | `PORT`, `NODE_ENV` | Defaults are `5001`, `development`. |
+| `server/.env` | `CLIENT_ORIGIN` | Defaults to `http://localhost:5173`. Supports a comma-separated list. |
+| `server/.env` | `DEMO_ACCESS_KEY` | Leave blank for open local development. Production requires a shared key of at least 16 characters. |
+| Test process environment | `TEST_MONGODB_URI` | Leave unset for the disposable local replica set. An external test URI must point to a dedicated, erasable database named exactly `changelens_test`. |
+| `client/.env` | `VITE_API_BASE_URL` | Defaults to `http://localhost:5001/api`. This is public browser configuration. |
+
+```bash
+npm run seed
+npm run dev
 ```
 
-#### `client/.env.example`
-```env
-VITE_API_BASE_URL=http://localhost:5000/api
+Open [the local workspace](http://localhost:5173) or check [API health](http://localhost:5001/api/health). The seed is safe to rerun. It adds the fictional TalentHub project with six services, seven dependencies, and a draft request on an empty database. Run analysis and record outcomes through the UI. Use `npm run dev:server` and `npm run dev:client` to start the processes separately. If port 5001 is occupied, set a free `PORT` in `server/.env` and update `VITE_API_BASE_URL` in `client/.env` to match.
+
+## Quality checks
+
+```bash
+npm test
+npm run lint
+npm run format:check
+npm run build
 ```
 
-> **Note:** In development mode, leaving `MONGODB_URI` blank starts the API while honestly reporting `database: "not_configured"` and `status: "degraded"` on `GET /api/health`. In `NODE_ENV=production`, a valid `MONGODB_URI` and active connection are strictly required.
+`npm run test:server` and `npm run test:client` run the suites separately. The default backend test harness starts an isolated MongoDB replica set and needs loopback socket access and a supported MongoDB binary. The frontend production output is `client/dist/`. The Phase 9 local run passed 62 backend and 18 frontend tests, lint, formatting, and the build. [Phase 9 verification](docs/TESTING_REPORT.md#phase-9-verification)
 
----
+## Deployment
 
-## Development & Quality Commands
+The repository includes configuration for a restricted Vercel frontend, Railway API, and dedicated MongoDB Atlas demo database. Set the exact frontend HTTPS origin, MongoDB URI, and shared demo access key on the API. Supply the API URL as the public frontend build setting. Use fictional data and share the passkey separately with evaluators. Hosted deployment and live demo links are pending. [Deployment guide](docs/DEPLOYMENT.md)
 
-Run from the repository root:
+## AI development experience
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start backend (`:5000`) and frontend (`:5173`) concurrently |
-| `npm run dev:server` | Start Express backend with nodemon |
-| `npm run dev:client` | Start Vite frontend dev server |
-| `npm test` | Run backend and frontend Vitest suites |
-| `npm run lint` | Run ESLint across root, server, and client |
-| `npm run format` | Format source files with Prettier |
-| `npm run build` | Build production frontend bundle (`client/dist/`) |
+The author used Code0 for architecture exploration, API and data integrity review, graph and approval logic review, frontend debugging, and engineering verification. The author independently ran the Phase 6A tests, lint, and build. The evidence log distinguishes those results from Code0's review runs and Codex's later implementation and QA. [Code0 development evidence](docs/CODE0_USAGE.md) · [Assessment checklist](docs/ASSESSMENT_CHECKLIST.md)
 
----
+## Known limitations
 
-## Implementation Status
-
-### Completed (Phase 0 & Phase 1)
-- [x] Phase 0 planning documents (`docs/`).
-- [x] Monorepo structure (`client/`, `server/`, `docs/`, `.github/workflows/`).
-- [x] Express backend with Helmet, configurable CORS, JSON body limits, Zod env validation, centralized error handling, and graceful shutdown.
-- [x] MongoDB connection module (`server/src/config/db.js`) with honest connection-state reporting.
-- [x] `GET /api/health` endpoint distinguishing API availability from database readiness.
-- [x] React + Vite + Tailwind CSS v4 application shell wired to `GET /api/health` via centralized Axios client.
-- [x] Initial automated backend (Supertest + Vitest) and frontend (React Testing Library + Vitest) test suites.
-- [x] Local Git repository initialized with `.gitignore`, ESLint, and Prettier.
-
-### Planned (Upcoming Phases)
-- [ ] Phase 1A: Code0 Architecture & Codebase Exploration (documented in `docs/CODE0_EXPERIENCE.md`).
-- [ ] Phase 2: Mongoose models (`Project`, `Service`, `Dependency`, `ChangeRequest`), CRUD APIs, and isolated test DB integration tests.
-- [ ] Phase 3: Reverse-dependency BFS impact analysis, 3-color DFS cycle detection, manual validation generator, and release readiness engine.
-- [ ] Phase 4: Full UI screens including interactive React Flow dependency graph.
-- [ ] Phase 5: End-to-end verification, Postman collection, and QA hardening.
-- [ ] Phase 6: Deployment (MongoDB Atlas, Render, Vercel), live screenshots, and final README update.
-
----
-
-## Planning Documentation Alignment Note
-
-Compared with the initial Phase 0 blueprint:
-- Phase 1 exposes `GET /api/health` (with `VITE_API_BASE_URL=http://localhost:5000/api`) and uses `CLIENT_ORIGIN`, `client/src/services/`, and `client/src/tests/` to match Phase 1 specifications. Versioned `/api/v1` prefixing or documentation updates can be aligned cleanly before Phase 2 domain routes are introduced.
+- Potential impact depends on the manually registered topology. Validation outcomes are entered by people. Approval records a decision in ChangeLens.
+- The shared demo key grants workspace access without individual accounts, reviewer roles, or approval attribution.
+- The lifecycle is Draft, In Review, and Approved. Readiness computes blockers. There is no separate block or cancel action.
+- Large graphs and long-lived change requests can make saved paths and embedded history expensive. A project-wide graph revision can invalidate otherwise unrelated open reviews.

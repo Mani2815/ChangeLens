@@ -11,12 +11,10 @@ coverage/
 
 # Environment secrets (retain .env.example)
 .env
-.env.local
-.env.*.local
-client/.env
-client/.env.local
-server/.env
-server/.env.local
+.env.*
+!.env.example
+*.pem
+*.key
 
 # Logs
 logs/

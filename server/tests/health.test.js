@@ -96,7 +96,7 @@ describe('Health API and Express middleware', () => {
     expect(() =>
       parseEnv({
         NODE_ENV: 'production',
-        PORT: '5000',
+        PORT: '5001',
         MONGODB_URI: '',
       })
     ).toThrow(/MONGODB_URI is required when NODE_ENV is production/);
@@ -108,11 +108,77 @@ describe('Health API and Express middleware', () => {
       })
     ).toThrow(/mongodb:\/\//);
 
+    const production = {
+      NODE_ENV: 'production',
+      MONGODB_URI: 'mongodb://localhost/demo',
+      DEMO_ACCESS_KEY: 'a-strong-demo-access-key-1234',
+    };
+    for (const origin of [undefined, '*', 'http://example.com', 'https://example.com/path']) {
+      expect(() => parseEnv({ ...production, CLIENT_ORIGIN: origin })).toThrow(/CLIENT_ORIGIN/);
+    }
+    expect(() =>
+      parseEnv({
+        NODE_ENV: 'production',
+        MONGODB_URI: 'mongodb://localhost/demo',
+        CLIENT_ORIGIN: 'https://demo.example.com',
+        DEMO_ACCESS_KEY: 'too-short',
+      })
+    ).toThrow(/DEMO_ACCESS_KEY/);
+    expect(
+      parseEnv({ ...production, CLIENT_ORIGIN: 'https://demo.example.com' }).allowedOrigins
+    ).toEqual(['https://demo.example.com']);
+
     const valid = parseEnv({
       NODE_ENV: 'development',
-      PORT: '5000',
+      PORT: '5001',
       CLIENT_ORIGIN: 'http://localhost:5173, https://app.example.com',
     });
     expect(valid.allowedOrigins).toEqual(['http://localhost:5173', 'https://app.example.com']);
+    expect(valid.PORT).toBe(5001);
+
+    const defaulted = parseEnv({ NODE_ENV: 'development' });
+    expect(defaulted.PORT).toBe(5001);
+  });
+
+  it('blocks direct API requests when DEMO_ACCESS_KEY is configured and keeps /api/health accessible', async () => {
+    vi.spyOn(dbModule, 'getDatabaseStatus').mockReturnValue('connected');
+    const demoKey = 'demo-secret-passkey-98765';
+    const app = createApp({
+      environment: 'production',
+      allowedOrigins: ['https://demo.example.com'],
+      demoAccessKey: demoKey,
+    });
+
+    // Health check stays reachable for Railway probes and reports accessProtected without exposing the key.
+    const healthRes = await request(app).get('/api/health');
+    expect(healthRes.status).toBe(200);
+    expect(healthRes.body.data.accessProtected).toBe(true);
+    expect(JSON.stringify(healthRes.body)).not.toContain(demoKey);
+
+    // Direct API request with no Origin and no key must be rejected.
+    const noKeyRes = await request(app).get('/api/projects');
+    expect(noKeyRes.status).toBe(401);
+    expect(noKeyRes.body.error.code).toBe('DEMO_ACCESS_REQUIRED');
+
+    // Wrong key must be rejected.
+    const badKeyRes = await request(app)
+      .get('/api/projects')
+      .set('x-demo-access-key', 'wrong-key-value');
+    expect(badKeyRes.status).toBe(401);
+    expect(badKeyRes.body.error.code).toBe('DEMO_ACCESS_REQUIRED');
+
+    // Valid x-demo-access-key passes auth middleware (hits route/DB layer; here unknown route confirms auth passed).
+    const validHeaderRes = await request(app)
+      .get('/api/nonexistent-protected-check')
+      .set('x-demo-access-key', demoKey);
+    expect(validHeaderRes.status).toBe(404);
+    expect(validHeaderRes.body.error.code).toBe('ROUTE_NOT_FOUND');
+
+    // Valid Authorization: Bearer <key> also passes auth middleware.
+    const validBearerRes = await request(app)
+      .get('/api/nonexistent-protected-check')
+      .set('Authorization', `Bearer ${demoKey}`);
+    expect(validBearerRes.status).toBe(404);
+    expect(validBearerRes.body.error.code).toBe('ROUTE_NOT_FOUND');
   });
 });

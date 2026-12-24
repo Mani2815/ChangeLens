@@ -3,28 +3,57 @@ import { z } from 'zod';
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-    PORT: z.coerce.number().int().min(1).max(65535).default(5000),
+    PORT: z.coerce.number().int().min(1).max(65535).default(5001),
     MONGODB_URI: z.string().trim().optional().default(''),
+    TEST_MONGODB_URI: z.string().trim().optional().default(''),
     CLIENT_ORIGIN: z.string().trim().default('http://localhost:5173'),
+    DEMO_ACCESS_KEY: z.string().trim().optional().default(''),
   })
   .superRefine((data, ctx) => {
-    if (data.MONGODB_URI) {
-      const isValidMongoScheme =
-        data.MONGODB_URI.startsWith('mongodb://') || data.MONGODB_URI.startsWith('mongodb+srv://');
-      if (!isValidMongoScheme) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['MONGODB_URI'],
-          message: 'MONGODB_URI must start with mongodb:// or mongodb+srv://',
-        });
+    for (const key of ['MONGODB_URI', 'TEST_MONGODB_URI']) {
+      const value = data[key];
+      if (value) {
+        const isValidMongoScheme =
+          value.startsWith('mongodb://') || value.startsWith('mongodb+srv://');
+        if (!isValidMongoScheme) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [key],
+            message: `${key} must start with mongodb:// or mongodb+srv://`,
+          });
+        }
       }
     }
 
+    if (data.NODE_ENV === 'production') {
+      for (const value of data.CLIENT_ORIGIN.split(',')) {
+        const origin = value.trim();
+        if (
+          !URL.canParse(origin) ||
+          new URL(origin).protocol !== 'https:' ||
+          new URL(origin).origin !== origin
+        ) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['CLIENT_ORIGIN'],
+            message: 'Set explicit HTTPS origins in production.',
+          });
+          break;
+        }
+      }
+    }
     if (data.NODE_ENV === 'production' && !data.MONGODB_URI) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['MONGODB_URI'],
         message: 'MONGODB_URI is required when NODE_ENV is production',
+      });
+    }
+    if (data.NODE_ENV === 'production' && data.DEMO_ACCESS_KEY.length < 16) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['DEMO_ACCESS_KEY'],
+        message: 'DEMO_ACCESS_KEY (minimum 16 characters) is required when NODE_ENV is production',
       });
     }
   });

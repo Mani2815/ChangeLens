@@ -1,6 +1,9 @@
 # ChangeLens — UI/UX Blueprint
 
-**Document Version:** 1.0 (Phase 0 Blueprint)  
+**Document Version:** 1.0 (Phase 0 Blueprint)
+
+This early design records the planned UI. See the [screenshot gallery](screenshots/README.md) for the implemented workflow.
+
 **Design Philosophy:** Minimal, high-clarity developer tool inspired by Linear / Vercel / GitHub engineering interfaces. Functional density without clutter, decorative gradients, or unnecessary animations.
 
 ---
@@ -63,20 +66,19 @@
 +-------------------+-----------------------------------------------+
 ```
 
-### Route Map (React Router)
+### Route Map (React Router — Implemented in Phase 5)
 | Route | Screen | Notes |
 |---|---|---|
-| `/` | Redirects to `/projects/:activeProjectId/dashboard` or `/projects` if none exist | Avoids empty marketing landing page |
+| `/` | Redirects to `/projects/:activeProjectId/overview` or `/projects` if none exist | Avoids empty marketing landing page |
 | `/projects` | Projects List & Create/Edit | Global entry point for switching/managing projects |
-| `/projects/:projectId/dashboard` | Dashboard | Project KPIs, recent activity, quick actions |
-| `/projects/:projectId/services` | Service Catalog | Table, filters, create/edit modal, safe delete feedback |
-| `/projects/:projectId/graph` | Dependency Graph | Interactive React Flow graph + Add/Delete dependency panel |
-| `/projects/:projectId/changes` | Change Requests | Table, filters, create change modal/drawer |
-| `/projects/:projectId/changes/:changeId` | Change Details & Impact Analysis | Default tab (`overview`) inside Change Request workspace |
-| `/projects/:projectId/changes/:changeId/validation` | Validation Checklist | Tab 2 inside Change Request workspace |
-| `/projects/:projectId/changes/:changeId/readiness` | Release Readiness | Tab 3 inside Change Request workspace |
+| `/projects/:projectId/overview` | Project Overview / Dashboard | Project KPIs, distributions, recent changes & activity |
+| `/projects/:projectId/services` | Service Catalog | Table, filters, create/edit/details modal, safe delete feedback |
+| `/projects/:projectId/dependencies` | Dependency Graph | Interactive React Flow graph + Add/Delete dependency panel (positions are client view state only) |
+| `/projects/:projectId/changes` | Change Requests | Table, filters, readiness bars, create/edit/delete draft modal |
+| `/projects/:projectId/changes/:changeId` | Change Request Details | Unified workspace: Overview, Impact Analysis, React Flow Impact Visualization, Stale Banner, Validation Checklist, Release Readiness Panel, and Activity Timeline |
+| `*` | Not Found Page | Actionable link back to `/projects` |
 
-*(Keeping Validation Checklist and Release Readiness as dedicated routed tabs inside the Change Request workspace gives each screen focused clarity while maintaining a shared persistent header with status badge, target service, readiness %, and stale-snapshot banner.)*
+*(Implementation note: Rather than splitting Validation Checklist and Release Readiness into separate routes, Phase 5 combines them onto `/projects/:projectId/changes/:changeId` so reviewers can verify impact graphs, record check outcomes, and watch server-computed readiness gates update together in one cohesive view.)*
 
 ---
 

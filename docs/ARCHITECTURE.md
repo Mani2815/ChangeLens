@@ -1,6 +1,9 @@
 # ChangeLens — System Architecture & Technical Specification
 
-**Document Version:** 1.0 (Phase 0 Blueprint)  
+**Document Version:** 1.0 (Phase 0 Blueprint)
+
+This planning snapshot preserves the original design. The [README architecture](../README.md#stack-and-architecture), [API reference](API.md), and [Core Logic](CORE_LOGIC.md) describe the current implementation.
+
 **Stack:** MERN (MongoDB Atlas, Express.js, React + Vite, Node.js — JavaScript ESM)
 
 ---
@@ -21,7 +24,7 @@ flowchart LR
         Atlas[("MongoDB Atlas\n(Primary & Test Databases)")]
     end
 
-    subgraph ServerLayers["Express Backend Architecture (/api/v1)"]
+    subgraph ServerLayers["Express Backend Architecture (/api)"]
         MW["Middleware\n(CORS, Zod Validation, Error Handler)"]
         Routes["Routes & Controllers"]
         Services["Domain Services\n(Impact BFS, Cycle Detection,\nChecklist Generator, Readiness Engine)"]
@@ -46,7 +49,7 @@ flowchart LR
 
 ## 2. Planned Monorepo Folder Structure
 
-*(Active workspace `/Users/mani/Documents/Frigga` serves as the `changelens/` monorepo root.)*
+The root in this diagram is the ChangeLens repository.
 
 ```text
 changelens/
@@ -58,7 +61,7 @@ changelens/
 │   ├── ARCHITECTURE.md
 │   ├── IMPLEMENTATION_PLAN.md
 │   ├── TEST_PLAN.md
-│   ├── CODE0_EXPERIENCE.md
+│   ├── CODE0_USAGE.md
 │   ├── UI_BLUEPRINT.md
 │   ├── postman/
 │   │   └── changelens.postman_collection.json   # Added in Phase 5
@@ -142,7 +145,7 @@ changelens/
 │   │   │   ├── dependency.controller.js
 │   │   │   └── changeRequest.controller.js
 │   │   ├── routes/
-│   │   │   ├── index.js                 # Mounts /api/v1/*
+│   │   │   ├── index.js                 # Mounts /api/*
 │   │   │   ├── health.routes.js
 │   │   │   ├── project.routes.js
 │   │   │   ├── service.routes.js
@@ -176,9 +179,11 @@ changelens/
 
 ---
 
-## 3. Data Model & Entity Relationship Diagram
+## 3. Data Model & Entity Relationship Diagram (Implemented — Phase 2)
 
-ChangeLens uses **4 top-level MongoDB collections** (`projects`, `services`, `dependencies`, `changerequests`). `impactAnalysis`, `validationChecks`, and `activityHistory` are **embedded inside `ChangeRequest`** so reads for a change-request workspace require one query and state updates remain atomic without multi-document transactions.
+ChangeLens uses **4 top-level MongoDB collections** (`projects`, `services`, `dependencies`, `changerequests`). `impactSnapshot`, `validationChecks`, and `activityHistory` are **embedded inside `ChangeRequest`** so reads for a change-request workspace require one query and state updates remain atomic without multi-document transactions.
+
+> **Phase 0 → Phase 2 Harmonization:** Standardized enums to lowercase snake_case (`active | archived`, `frontend | backend | database | external_service | infrastructure`, `low | medium | high | critical`, `api_modification | database_schema_change | feature_enhancement | bug_fix | configuration_change`, `draft | in_review | approved`, `pending | passed | failed`), renamed `graphUpdatedAt` to integer `graphRevision` (monotonically incremented in Phase 3 whenever dependencies change), and added `type` (`API | data | integration | infrastructure`) on `Dependency`. All enum constants live in `server/src/utils/constants.js`.
 
 ```mermaid
 erDiagram
@@ -188,17 +193,17 @@ erDiagram
     SERVICE ||--o{ DEPENDENCY : "sourceServiceId (depends on)"
     SERVICE ||--o{ DEPENDENCY : "targetServiceId (depended on)"
     SERVICE ||--o{ CHANGE_REQUEST : "targetServiceId (changed)"
-    CHANGE_REQUEST ||--|| IMPACT_ANALYSIS : embeds
+    CHANGE_REQUEST ||--o| IMPACT_SNAPSHOT : embeds
     CHANGE_REQUEST ||--o{ VALIDATION_CHECK : embeds
     CHANGE_REQUEST ||--o{ ACTIVITY_EVENT : embeds
 
     PROJECT {
         ObjectId _id PK
         string name
-        string nameNormalized UK
+        string nameNormalized UK "select: false"
         string description
-        string status "Active | Archived"
-        Date graphUpdatedAt
+        string status "active | archived"
+        number graphRevision "integer >= 0, default 0"
         Date createdAt
         Date updatedAt
     }
@@ -207,10 +212,10 @@ erDiagram
         ObjectId _id PK
         ObjectId projectId FK
         string name
-        string nameNormalized
+        string nameNormalized "select: false"
         string description
-        string type "Frontend | Backend/API | Database | External Service | Infrastructure"
-        string criticality "Low | Medium | High | Critical"
+        string type "frontend | backend | database | external_service | infrastructure"
+        string criticality "low | medium | high | critical"
         Date createdAt
         Date updatedAt
     }
@@ -220,6 +225,7 @@ erDiagram
         ObjectId projectId FK
         ObjectId sourceServiceId FK "A in A -> B"
         ObjectId targetServiceId FK "B in A -> B"
+        string type "API | data | integration | infrastructure"
         string description
         Date createdAt
         Date updatedAt
@@ -231,77 +237,67 @@ erDiagram
         ObjectId targetServiceId FK
         string title
         string description
-        string changeType "API modification | Database schema change | Feature enhancement | Bug fix | Configuration change"
-        string priority "Low | Medium | High | Critical"
-        string status "Draft | Impact Analyzed | In Validation | Blocked | Approved | Cancelled"
+        string changeType "api_modification | database_schema_change | feature_enhancement | bug_fix | configuration_change"
+        string priority "low | medium | high | critical"
+        string status "draft | in_review | approved"
         Date approvedAt
-        string approvalNote
-        string blockReason
         Date createdAt
         Date updatedAt
     }
 
-    IMPACT_ANALYSIS {
+    IMPACT_SNAPSHOT {
         Date analyzedAt
-        string targetServiceName
-        boolean hasCycle
-        number directDependentCount
-        number indirectDependentCount
-        number totalAffectedCount
-        array affectedServices "serviceId, name, type, criticality, dependencyType, distance, impactLevel, dependencyPath[]"
+        number graphRevision "integer >= 0"
+        boolean hasCycle "default false"
+        array impactedServices "serviceId, impactLevel (direct|indirect), depth >= 1, dependencyPath[]"
     }
 
     VALIDATION_CHECK {
         ObjectId _id PK
         ObjectId serviceId FK
-        string serviceName
-        string serviceRole "Target | Direct Dependent | Indirect Dependent | Custom"
         string title
-        string description
-        string checkType "Suggested | Custom"
-        boolean isRequired
-        string expectedOutcome
-        string actualOutcome
-        string status "Pending | Passed | Failed"
-        Date updatedAt
+        string expectedResult
+        string actualResult
+        boolean required "default true"
+        string source "manual | generated"
+        string generationKey "nullable stable key"
+        string status "pending | passed | failed"
+        Date createdAt
+        Date verifiedAt
     }
 
     ACTIVITY_EVENT {
         ObjectId _id PK
-        string eventType
-        string summary
-        object metadata
+        string action "centralized ACTIVITY_TYPES enum"
+        string description
         Date timestamp
     }
 ```
 
-### 3.1 Indexes & Unique Constraints
+### 3.1 Indexes & Unique Constraints (Implemented — Non-Redundant)
 
 | Collection | Index Specification | Purpose |
 |---|---|---|
-| `projects` | `{ nameNormalized: 1 }` (`unique: true`) | Prevents duplicate project names regardless of casing/whitespace. |
-| `services` | `{ projectId: 1, nameNormalized: 1 }` (`unique: true`) | Prevents duplicate service names within the same project while permitting reuse across projects. |
-| `services` | `{ projectId: 1, type: 1, criticality: 1 }` | Speeds up filtered catalog queries. |
-| `dependencies` | `{ projectId: 1, sourceServiceId: 1, targetServiceId: 1 }` (`unique: true`) | Atomically prevents duplicate directed edges. |
-| `dependencies` | `{ projectId: 1, targetServiceId: 1 }` | Fast reverse-dependency lookups and safe-delete checks. |
-| `dependencies` | `{ projectId: 1, sourceServiceId: 1 }` | Fast forward-dependency lookups and safe-delete checks. |
-| `changerequests` | `{ projectId: 1, status: 1, createdAt: -1 }` | Fast filtered listing and dashboard counts. |
-| `changerequests` | `{ projectId: 1, targetServiceId: 1 }` | Safe-delete reference checks on services. |
-| `changerequests` | `{ "impactAnalysis.affectedServices.serviceId": 1 }` | Prevents deleting a service recorded in historical/active impact snapshots. |
+| `projects` | `{ nameNormalized: 1 }` (`unique: true`) | Enforces case-insensitive unique project names at the database layer. |
+| `projects` | `{ status: 1, updatedAt: -1 }` | Supports project listing filtered by status and ordered by recent activity. |
+| `services` | `{ projectId: 1, nameNormalized: 1 }` (`unique: true`) | Enforces case-insensitive service name uniqueness per project while permitting reuse across projects. |
+| `services` | `{ projectId: 1, type: 1 }` | Speeds up catalog filtering by service type and covers `projectId`-only lookups via left-prefix rule. |
+| `dependencies` | `{ projectId: 1, sourceServiceId: 1, targetServiceId: 1 }` (`unique: true`) | Atomically prevents duplicate directed edges. By MongoDB's left-prefix rule, it also serves `{ projectId }` and `{ projectId, sourceServiceId }` queries — avoiding a redundant `{ projectId, sourceServiceId }` index. |
+| `dependencies` | `{ projectId: 1, targetServiceId: 1 }` | Fast reverse-dependency lookups (BFS impact traversal in Phase 3) and target-side safe-delete checks. |
+| `changerequests` | `{ projectId: 1, status: 1 }` | Fast filtered listing and dashboard counts by lifecycle status. |
+| `changerequests` | `{ projectId: 1, createdAt: -1 }` | Fast project change-request listing sorted newest-first. |
+| `changerequests` | `{ targetServiceId: 1 }` | Safe-delete checks for services targeted by change requests. |
+| `changerequests` | `{ "impactSnapshot.impactedServices.serviceId": 1 }` | Safe-delete checks for services captured in persisted impact snapshots. |
 
-### 3.2 Integrity Safeguards & Deletion Policies
+### 3.2 Constraint Ownership & Integrity Safeguards
 
-| Operation | Safeguard | HTTP Response on Violation |
-|---|---|---|
-| Create/Update `Project` | Trim & lowercase `name` into `nameNormalized`; handle `E11000`. | `409 Conflict` |
-| Delete `Project` | Check `Service.countDocuments({ projectId })` and `ChangeRequest.countDocuments({ projectId })`. Block if > 0; suggest archiving. | `409 Conflict` |
-| Create/Update `Service` | Verify `projectId` exists; enforce unique `(projectId, nameNormalized)`. | `404` / `409` |
-| Delete `Service` | Block if referenced by any `Dependency` (as source or target), any `ChangeRequest.targetServiceId`, or any `impactAnalysis.affectedServices.serviceId`. Return exact counts. | `409 Conflict` |
-| Create `Dependency` | (1) Zod rejects `sourceServiceId === targetServiceId`. (2) Verify both services exist and have `projectId === req.params.projectId`. (3) Unique index rejects duplicates. (4) Update `project.graphUpdatedAt = new Date()`. | `400` / `404` / `409` |
-| Delete `Dependency` | Verify edge exists; delete edge and update `project.graphUpdatedAt = new Date()`. | `404` |
-| Create `ChangeRequest` | Verify `projectId` and `targetServiceId` exist and belong to the same project. Force initial `status = "Draft"`. Append `CHANGE_CREATED` activity event. | `400` / `404` |
-| Delete `ChangeRequest` | Permitted only when `status` is `Draft` or `Cancelled` to preserve audit history for analyzed/approved/blocked changes. | `409 Conflict` |
-| Mutate `Approved` / `Cancelled` Change Request | Reject edits to metadata, impact analysis, or validation checks (read-only audit record). | `409 Conflict` |
+MongoDB `ObjectId` references do **not** enforce foreign-key integrity automatically. Constraints are explicitly partitioned across three layers:
+
+| Layer | Enforced Constraints |
+|---|---|
+| **MongoDB (Phase 2 — Active)** | Unique normalized project names, unique `(projectId, nameNormalized)` services, unique `(projectId, sourceServiceId, targetServiceId)` directed dependency edges, schema indexes. |
+| **Mongoose Schema / Hooks (Phase 2 — Active)** | Required fields, string trimming & min/max lengths, `nameNormalized` sync on `validate` and `findOneAndUpdate`, centralized enums, integer/min checks on `graphRevision` and `depth`, self-dependency rejection (`sourceServiceId !== targetServiceId`), `dependencyPath` length rule (`0` or `>= 2`), `actualResult` required when validation check is `passed` or `failed`, automatic `verifiedAt` management, timestamps. |
+| **Application Service Layer (Phase 3 — Planned)** | Cross-project reference validation (`source.projectId === target.projectId === projectId`), entity existence checks, safe deletion of referenced services and non-empty projects, locking approved change requests against unsafe edits, incrementing `project.graphRevision` on dependency mutations, blocking approval with stale `impactSnapshot.graphRevision !== project.graphRevision`, and status transition enforcement. |
 
 ---
 
@@ -419,7 +415,7 @@ stateDiagram-v2
 
 ---
 
-## 5. REST API Specification (`/api/v1`)
+## 5. REST API Specification (`/api`)
 
 ### Response Envelopes
 - **Success:** `{ "success": true, "data": <payload>, "meta": { ... } }`

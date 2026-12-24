@@ -4,11 +4,15 @@
   "private": true,
   "description": "ChangeLens — Dependency-Aware Software Change Impact & Validation Platform",
   "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "dev": "concurrently -n server,client -c blue,indigo \"npm run dev:server\" \"npm run dev:client\"",
     "dev:client": "npm --prefix client run dev",
     "dev:server": "npm --prefix server run dev",
     "build": "npm --prefix client run build",
+    "seed": "npm --prefix server run seed",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "npm --prefix server test && npm --prefix client test",

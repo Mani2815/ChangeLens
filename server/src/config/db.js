@@ -48,12 +48,26 @@ export async function connectDatabase(mongoUri) {
       serverSelectionTimeoutMS: 5000,
     });
 
+    const hello = await mongoose.connection.db.admin().command({ hello: 1 });
+    if (!hello.setName && hello.msg !== 'isdbgrid') {
+      await mongoose.disconnect();
+      return {
+        connected: false,
+        status: 'disconnected',
+        message: 'ChangeLens requires a MongoDB replica set or sharded cluster.',
+      };
+    }
+
+    // Finish collection and index creation before the first transaction.
+    await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
+
     return {
       connected: true,
       status: getDatabaseStatus(),
       message: 'Connected to MongoDB.',
     };
   } catch (error) {
+    if (mongoose.connection.readyState !== 0) await mongoose.disconnect();
     return {
       connected: false,
       status: 'disconnected',

@@ -1,0 +1,296 @@
+{
+  "info": {
+    "name": "ChangeLens API (Phase 4)",
+    "description": "Importable Postman collection for ChangeLens backend REST APIs under /api, including impact analysis, readiness, and approval workflows. Zero credentials included.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5001/api" },
+    { "key": "projectId", "value": "" },
+    { "key": "serviceId", "value": "" },
+    { "key": "targetServiceId", "value": "" },
+    { "key": "dependencyId", "value": "" },
+    { "key": "changeId", "value": "" },
+    { "key": "checkId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 - Health",
+      "item": [
+        {
+          "name": "GET Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Projects",
+      "item": [
+        {
+          "name": "POST Create Project",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"TalentHub Demo\",\n  \"description\": \"Sample hiring platform topology\"\n}"
+            },
+            "url": "{{baseUrl}}/projects"
+          }
+        },
+        {
+          "name": "GET List Projects",
+          "request": { "method": "GET", "url": "{{baseUrl}}/projects" }
+        },
+        {
+          "name": "GET Project Details",
+          "request": { "method": "GET", "url": "{{baseUrl}}/projects/{{projectId}}" }
+        },
+        {
+          "name": "PATCH Update Project",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated hiring platform description\"\n}"
+            },
+            "url": "{{baseUrl}}/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "DELETE Project (Unused Only)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/projects/{{projectId}}" }
+        },
+        {
+          "name": "GET Invalid Project ID (400 Example)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/projects/invalid-id" }
+        }
+      ]
+    },
+    {
+      "name": "03 - Services",
+      "item": [
+        {
+          "name": "POST Create Source Service (Hiring API)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hiring API\",\n  \"description\": \"Core hiring workflow service\",\n  \"type\": \"backend\",\n  \"criticality\": \"high\"\n}"
+            },
+            "url": "{{baseUrl}}/projects/{{projectId}}/services"
+          }
+        },
+        {
+          "name": "POST Create Target Service (User Database)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User Database\",\n  \"description\": \"Primary user store\",\n  \"type\": \"database\",\n  \"criticality\": \"critical\"\n}"
+            },
+            "url": "{{baseUrl}}/projects/{{projectId}}/services"
+          }
+        },
+        {
+          "name": "GET List Project Services",
+          "request": { "method": "GET", "url": "{{baseUrl}}/projects/{{projectId}}/services" }
+        },
+        {
+          "name": "GET Service Details",
+          "request": { "method": "GET", "url": "{{baseUrl}}/services/{{serviceId}}" }
+        },
+        {
+          "name": "PATCH Update Service",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"criticality\": \"critical\"\n}" },
+            "url": "{{baseUrl}}/services/{{serviceId}}"
+          }
+        },
+        {
+          "name": "DELETE Service (Unused Only)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/services/{{serviceId}}" }
+        },
+        {
+          "name": "POST Invalid Service Type (400 Example)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bad Service\",\n  \"type\": \"serverless\"\n}"
+            },
+            "url": "{{baseUrl}}/projects/{{projectId}}/services"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Dependencies",
+      "item": [
+        {
+          "name": "POST Create Dependency (Hiring API -> User DB)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceServiceId\": \"{{serviceId}}\",\n  \"targetServiceId\": \"{{targetServiceId}}\",\n  \"type\": \"data\",\n  \"description\": \"Hiring API depends on User Database\"\n}"
+            },
+            "url": "{{baseUrl}}/projects/{{projectId}}/dependencies"
+          }
+        },
+        {
+          "name": "GET List Project Dependencies",
+          "request": { "method": "GET", "url": "{{baseUrl}}/projects/{{projectId}}/dependencies" }
+        },
+        {
+          "name": "DELETE Dependency",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/dependencies/{{dependencyId}}" }
+        },
+        {
+          "name": "POST Self-Dependency (400 Example)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceServiceId\": \"{{serviceId}}\",\n  \"targetServiceId\": \"{{serviceId}}\",\n  \"type\": \"API\"\n}"
+            },
+            "url": "{{baseUrl}}/projects/{{projectId}}/dependencies"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Change Requests",
+      "item": [
+        {
+          "name": "POST Create Draft Change Request",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetServiceId\": \"{{targetServiceId}}\",\n  \"title\": \"Add MFA recovery column\",\n  \"description\": \"Optional recovery metadata for user accounts.\",\n  \"changeType\": \"database_schema_change\",\n  \"priority\": \"high\"\n}"
+            },
+            "url": "{{baseUrl}}/projects/{{projectId}}/changes"
+          }
+        },
+        {
+          "name": "GET List Project Changes",
+          "request": { "method": "GET", "url": "{{baseUrl}}/projects/{{projectId}}/changes" }
+        },
+        {
+          "name": "GET Change Request Details",
+          "request": { "method": "GET", "url": "{{baseUrl}}/changes/{{changeId}}" }
+        },
+        {
+          "name": "PATCH Update Change Request",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"priority\": \"critical\"\n}" },
+            "url": "{{baseUrl}}/changes/{{changeId}}"
+          }
+        },
+        {
+          "name": "DELETE Draft Change Request",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/changes/{{changeId}}" }
+        },
+        {
+          "name": "PATCH Protected Status Field (400 Example)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"approved\"\n}" },
+            "url": "{{baseUrl}}/changes/{{changeId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Validation Checks",
+      "item": [
+        {
+          "name": "POST Add Manual Check (Target Service)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": \"{{targetServiceId}}\",\n  \"title\": \"Verify migration rollback\",\n  \"expectedResult\": \"Rollback completes without data loss.\",\n  \"required\": true\n}"
+            },
+            "url": "{{baseUrl}}/changes/{{changeId}}/checks"
+          }
+        },
+        {
+          "name": "GET List Validation Checks",
+          "request": { "method": "GET", "url": "{{baseUrl}}/changes/{{changeId}}/checks" }
+        },
+        {
+          "name": "PATCH Record Passed Result",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"passed\",\n  \"actualResult\": \"Manually verified rollback on staging copy.\"\n}"
+            },
+            "url": "{{baseUrl}}/changes/{{changeId}}/checks/{{checkId}}"
+          }
+        },
+        {
+          "name": "DELETE Validation Check",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/changes/{{changeId}}/checks/{{checkId}}"
+          }
+        },
+        {
+          "name": "PATCH Passed Without actualResult (400 Example)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"passed\"\n}" },
+            "url": "{{baseUrl}}/changes/{{changeId}}/checks/{{checkId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Impact, Readiness & Approval",
+      "item": [
+        {
+          "name": "POST Analyze Change Impact",
+          "request": { "method": "POST", "url": "{{baseUrl}}/changes/{{changeId}}/analyze" }
+        },
+        {
+          "name": "GET Release Readiness",
+          "request": { "method": "GET", "url": "{{baseUrl}}/changes/{{changeId}}/readiness" }
+        },
+        {
+          "name": "POST Approve Change Request",
+          "request": { "method": "POST", "url": "{{baseUrl}}/changes/{{changeId}}/approve" }
+        }
+      ]
+    },
+    {
+      "name": "08 - Dashboard",
+      "item": [
+        {
+          "name": "GET Project Dashboard",
+          "request": { "method": "GET", "url": "{{baseUrl}}/projects/{{projectId}}/dashboard" }
+        }
+      ]
+    }
+  ]
+}

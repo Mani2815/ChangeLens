@@ -19,15 +19,44 @@ async function startServer() {
   const app = createApp({
     allowedOrigins: config.allowedOrigins,
     environment: config.NODE_ENV,
+    demoAccessKey: config.DEMO_ACCESS_KEY,
   });
 
   const server = app.listen(config.PORT, () => {
     console.log(
-      `[Server] ChangeLens API listening on http://localhost:${config.PORT} (${config.NODE_ENV})`
+      `[Server] ChangeLens API listening on port ${config.PORT} (${config.NODE_ENV}, accessProtected=${Boolean(config.DEMO_ACCESS_KEY)})`
     );
   });
 
+  server.on('error', async (error) => {
+    if (error?.code === 'EADDRINUSE') {
+      console.error(
+        `[StartupError] Port ${config.PORT} is already in use (EADDRINUSE). Stop the conflicting process or set a different PORT in server/.env.`
+      );
+    } else if (error?.code === 'EACCES') {
+      console.error(
+        `[StartupError] Insufficient permissions to bind port ${config.PORT} (EACCES).`
+      );
+    } else {
+      console.error('[StartupError] HTTP server failed to start:', error?.message || error);
+    }
+
+    try {
+      await disconnectDatabase();
+    } catch (disconnectError) {
+      console.error('[Server] Error closing database connection:', disconnectError.message);
+    }
+
+    process.exit(1);
+  });
+
+  let isShuttingDown = false;
   const shutdown = async (signal) => {
+    if (isShuttingDown) {
+      return;
+    }
+    isShuttingDown = true;
+
     console.log(`[Server] Received ${signal}. Shutting down gracefully...`);
     server.close(async () => {
       try {

@@ -1,6 +1,9 @@
 # ChangeLens — Implementation Plan & 72-Hour Schedule
 
-**Document Version:** 1.0 (Phase 0 Blueprint)  
+**Document Version:** 1.0 (Phase 0 Blueprint)
+
+This schedule is historical. Current submission status and evidence are in the [assessment checklist](ASSESSMENT_CHECKLIST.md).
+
 **Assessment Window:** 72 Hours total (including planning, coding, testing, deployment, Code0 documentation, and submission audit).  
 **Contingency Buffer:** 6 hours reserved at the end (Hours 66–72).
 
@@ -8,13 +11,13 @@
 
 ## 1. Phase-Wise Roadmap
 
-### Phase 0 — Requirements, Scope & Blueprint (Hours 0–3) ✅ Current Phase
+### Phase 0 — Requirements, Scope & Blueprint (Hours 0–3)
 - **Deliverables:**
   - `docs/PROJECT_REQUIREMENTS.md`
   - `docs/ARCHITECTURE.md`
   - `docs/IMPLEMENTATION_PLAN.md`
   - `docs/TEST_PLAN.md`
-  - `docs/CODE0_EXPERIENCE.md`
+  - `docs/CODE0_USAGE.md`
   - `docs/UI_BLUEPRINT.md`
 - **Dependencies:** None.
 - **Acceptance Criteria:** All 6 planning documents created, internally consistent, covering every assessment requirement with zero application code written.
@@ -27,13 +30,13 @@
   2. Configure `server/` with Express (ESM), Mongoose, Zod, dotenv, cors, Vitest, Supertest.
   3. Configure `client/` with Vite + React, Tailwind CSS, React Router, React Flow (`@xyflow/react`), Axios, Vitest, React Testing Library.
   4. Provision MongoDB Atlas databases (`changelens_dev`, `changelens_test`) and populate `.env.example` files.
-  5. Implement `GET /api/v1/health`, `env.js`, `db.js`, `AppError.js`, `response.js`, `validate.js`, `errorHandler.js`, `notFound.js`.
+  5. Implement `GET /api/health`, `env.js`, `db.js`, `AppError.js`, `response.js`, `validate.js`, `errorHandler.js`, `notFound.js`.
   6. Build minimal frontend `AppShell` (Sidebar, TopBar, routes placeholder) and wire API health check indicator.
   7. Add `.github/workflows/ci.yml` skeleton (lint + build + tests).
   8. **Code0 Activity 1:** Architecture & codebase exploration review.
 - **Dependencies:** Phase 0 complete.
 - **Acceptance Criteria:**
-  - `server` connects to MongoDB Atlas and returns `200` on `GET /api/v1/health`.
+  - `server` connects to MongoDB Atlas and returns `200` on `GET /api/health`.
   - `client` dev server loads clean Tailwind-styled shell without console errors.
   - ESLint and Prettier pass cleanly.
 
@@ -113,7 +116,7 @@
   3. Export and verify Postman collection (`docs/postman/changelens.postman_collection.json`).
   4. Fix any UI bugs, edge cases, or accessibility issues discovered during QA.
   5. **Code0 Activity 5:** Test coverage and implementation review.
-  6. Update `docs/CODE0_EXPERIENCE.md` with **only actual** verified interactions, outcomes, and commit references.
+  6. Update `docs/CODE0_USAGE.md` with **only actual** verified interactions, outcomes, and commit references.
 - **Dependencies:** Phase 4 complete.
 - **Acceptance Criteria:**
   - Zero failing tests, zero ESLint errors, clean console in browser.

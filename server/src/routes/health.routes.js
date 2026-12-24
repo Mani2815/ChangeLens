@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { getDatabaseStatus } from '../config/db.js';
 import { sendSuccess } from '../utils/response.js';
 
-export function createHealthRouter({ environment = 'development' } = {}) {
+export function createHealthRouter({ environment = 'development', accessProtected = false } = {}) {
   const router = Router();
 
   router.get('/', (_req, res) => {
@@ -18,6 +18,7 @@ export function createHealthRouter({ environment = 'development' } = {}) {
         api: 'available',
         environment,
         database,
+        accessProtected: Boolean(accessProtected),
         timestamp: new Date().toISOString(),
       },
       statusCode

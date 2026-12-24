@@ -30,6 +30,30 @@ export function errorHandler(err, _req, res, _next) {
     });
   }
 
+  if (err?.name === 'ValidationError' && err?.errors) {
+    return sendError(res, {
+      statusCode: 400,
+      code: 'VALIDATION_ERROR',
+      message: 'Document validation failed.',
+      details: Object.values(err.errors).map((fieldError) => ({
+        field: fieldError.path,
+        message: fieldError.message,
+      })),
+    });
+  }
+
+  if (
+    err?.name === 'MongoNetworkError' ||
+    err?.name === 'MongoServerSelectionError' ||
+    err?.name === 'MongooseServerSelectionError'
+  ) {
+    return sendError(res, {
+      statusCode: 503,
+      code: 'DATABASE_UNAVAILABLE',
+      message: 'Database is currently unavailable.',
+    });
+  }
+
   if (err?.code === 11000) {
     return sendError(res, {
       statusCode: 409,
@@ -47,7 +71,7 @@ export function errorHandler(err, _req, res, _next) {
   }
 
   if (process.env.NODE_ENV !== 'test') {
-    console.error('[ServerError]', err?.name || 'Error', err?.message || 'Unexpected failure');
+    console.error('[ServerError]', err?.name || 'Error');
   }
 
   return sendError(res, {

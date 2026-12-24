@@ -1,7 +1,8 @@
 # ChangeLens — Project Requirements
 
 **Document Version:** 1.0 (Phase 0 Blueprint)  
-**Status:** Draft — Approved for Phase 1 Planning  
+**Status:** Historical Phase 0 scope. Use the [assessment checklist](ASSESSMENT_CHECKLIST.md) for recruitment requirements and current evidence.
+
 **Project Name:** ChangeLens — Dependency-Aware Software Change Impact & Validation Platform  
 **Assessment Context:** Frigga Cloud Labs — Software Developer Intern Technical Assessment (72-hour window)
 
@@ -147,7 +148,7 @@ Existing enterprise tools either require heavy automated code-indexing pipelines
 | **Security & Input Hygiene** | Zod validates all request bodies, params, and query strings. MongoDB ObjectId format is validated prior to querying. CORS restricts origins to configured frontend URL(s). Secrets stay in environment variables (`.env`, never committed). |
 | **Maintainability** | Clear separation of concerns: Routes → Controllers → Services → Models; Frontend Pages → Components → Hooks → API Services. Zero business logic inside Express route handlers or React JSX. |
 | **Usability & Accessibility** | Minimal, high-contrast developer-tool palette (white, slate, indigo). Clear form labels, inline validation errors, keyboard-navigable controls, ARIA attributes on modals/status badges, responsive desktop/tablet/mobile layouts. |
-| **Observability** | Consistent JSON error envelope, structured server error logging middleware, and `GET /api/v1/health` readiness endpoint (checks DB connection state). |
+| **Observability** | Consistent JSON error envelope, structured server error logging middleware, and `GET /api/health` readiness endpoint (checks DB connection state). |
 | **Testability** | Pure business logic modules (`impactAnalysisService`, `releaseReadinessService`, `validationGeneratorService`) are decoupled from HTTP/DB concerns for fast unit testing. |
 | **Portability** | Clean monorepo setup runnable locally with Node.js + `.env.example` and deployable on Vercel, Render, and MongoDB Atlas free tiers. |
 
@@ -221,12 +222,12 @@ Existing enterprise tools either require heavy automated code-indexing pipelines
 
 ## 8. Assessment Requirement Mapping
 
-| Assessment Requirement | Weight | How ChangeLens Satisfies It |
+| Assessment Requirement | Weight | Planned response |
 |---|---|---|
-| Technical implementation (MERN, REST, MongoDB, validation, error handling) | 25% | Full MERN monorepo, RESTful `/api/v1` endpoints, Mongoose schemas + unique indexes, Zod validation, centralized error handler, BFS graph algorithm, readiness gate engine. |
-| Code quality & maintainability | 20% | Layered architecture (routes/controllers/services/models), pure domain services, reusable React components, ESLint + Prettier, zero dead code. |
+| Technical implementation (MERN, REST, MongoDB, validation, error handling) | 25% | Full MERN monorepo, RESTful `/api` endpoints, Mongoose schemas + unique indexes, Zod validation, centralized error handler, BFS graph algorithm, readiness gate engine. |
+| Code quality & maintainability | 20% | Layered architecture (routes/controllers/services/models), pure domain services, reusable React components, ESLint and Prettier as planned quality checks. |
 | Problem-solving abilities | 15% | Reverse-dependency BFS, 3-color DFS cycle detection vs. diamond DAG distinction, stale-snapshot detection, idempotent checklist generation, deterministic release readiness gates. |
-| AI tool usage (Code0 across 3–5 activities) | 15% | Structured plan and empty evidence template for 5 genuine Code0 VS Code extension workflows in `docs/CODE0_EXPERIENCE.md`. |
+| AI tool usage (Code0 across 3–5 activities) | 15% | Five activities and their verification scope are recorded in the [Code0 evidence log](CODE0_USAGE.md). |
 | Functionality & testing | 10% | Vitest unit tests, Supertest API + isolated test DB integration tests, React Testing Library component/form tests, Postman collection, GitHub Actions CI. |
 | GitHub repository & documentation | 10% | Public monorepo, clean commit history, comprehensive README with architecture/setup/screenshots/links, complete `docs/` planning suite. |
 | Independent understanding | 5% | All AI-assisted code reviewed, verified against edge cases, explained clearly in docs and code comments (including trade-offs & limitations). |

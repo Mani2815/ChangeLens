@@ -4,10 +4,14 @@
   "private": true,
   "description": "ChangeLens Express & MongoDB backend API",
   "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "main": "server.js",
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
+    "seed": "node scripts/seed.js",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -20,6 +24,7 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "mongodb-memory-server": "^12.1.0",
     "nodemon": "^3.1.9",
     "supertest": "^7.0.0",
     "vitest": "^3.0.9"

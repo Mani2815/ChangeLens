@@ -1,22 +1,29 @@
 # ChangeLens — Testing Strategy & Test Plan
 
-**Document Version:** 1.0 (Phase 0 Blueprint)  
+**Document Version:** 1.0 (Phase 0 Blueprint)
+
+This plan describes intended coverage. See the [testing report](TESTING_REPORT.md) for executed results.
+
 **Test Tooling:** Vitest (unit & integration runner), Supertest (HTTP API testing), React Testing Library (frontend component/workflow tests), Postman (manual/exploratory API verification), GitHub Actions (automated CI).
 
 ---
 
 ## 1. Test Environment & Isolation Policy
 
-- **Never run automated tests against production data.**
-- Backend integration tests read `MONGODB_TEST_URI` (pointing to either an isolated MongoDB Atlas database named `changelens_test` or a dedicated local MongoDB test instance).
-- `server/tests/setup/testDb.js` enforces a safety guard that refuses to connect or drop collections unless the database name contains `test` (e.g., `/test/i.test(dbName)`).
-- Between integration test cases, collections are cleaned with `deleteMany({})` (and indexes remain intact via `syncIndexes()` in `beforeAll` so unique constraint violations like `E11000` are genuinely exercised).
-- Integration test suites run sequentially (`pool: "forks"`, `singleFork: true` or per-file isolation) to eliminate cross-suite race conditions against the shared test database.
+- **Never run automated tests against development or production data.**
+- Backend model and integration tests (`server/tests/setup/testDb.js`) use an isolated test database via two supported modes:
+  1. **External isolated database (`TEST_MONGODB_URI`):** When configured, `assertSafeTestDatabase()` enforces that the database name is exactly `changelens_test` and refuses to run destructive operations otherwise.
+  2. **Disposable `MongoMemoryReplSet` (default when `TEST_MONGODB_URI` is unset):** Uses the system `mongod` binary when available (e.g., `/opt/homebrew/bin/mongod` v7.0.29) with database name `changelens_test`, isolating tests completely without touching external databases.
+- Schema indexes (including unique compound indexes) are synced via `syncIndexes()` in `beforeAll` so duplicate-key (`E11000`) constraints are genuinely exercised.
+- Between test cases, collections are reset with `deleteMany({})`.
+- `server/vitest.config.js` sets `fileParallelism: false` to prevent cross-file race conditions against the isolated database.
 - Frontend tests mock the Axios API layer cleanly so tests remain fast, deterministic, and independent of external network calls.
 
 ---
 
-## 2. Unit Test Specifications (`server/tests/unit/`)
+## 2. Unit Test Specifications
+
+The current core logic cases are in [coreLogic.test.js](../server/tests/coreLogic.test.js).
 
 Pure domain logic tests requiring **no database connection**.
 
@@ -80,7 +87,7 @@ Using **Supertest** against Express `app.js` + isolated `changelens_test` MongoD
 
 | ID | Suite | Scenario | Expected Status & Assertions |
 |---|---|---|---|
-| IA-01 | Health | `GET /api/v1/health` | `200`, `data.status === "ok"`, `data.database === "connected"`. |
+| IA-01 | Health | `GET /api/health` | `200`, `data.status === "healthy"`, `data.database === "connected"`. |
 | IA-02 | Projects | Create → list → get → update → duplicate name check | `201` on create, `409` on case-insensitive duplicate name (`"payments"` vs `"Payments"`). |
 | IA-03 | Projects | Delete project containing a service | `409 Conflict` with service count; project remains intact. |
 | IA-04 | Projects | Delete empty project | `200`, removed from DB. |
@@ -101,7 +108,7 @@ Using **Supertest** against Express `app.js` + isolated `changelens_test` MongoD
 | IA-19 | Readiness API | Pass all required checks → `POST /approve` | `200`, `status === "Approved"`, `approvedAt` populated, `APPROVED` logged. Subsequent edits return `409`. |
 | IA-20 | Readiness API | `POST /block` with/without reason | `400` without reason; `200` with reason, `status === "Blocked"`, `BLOCKED` logged. |
 | IA-21 | Dashboard API | `GET /projects/:projectId/dashboard` | Accurate live counts matching seeded records + sorted recent activity. |
-| IA-22 | Error Handling | Unknown route `/api/v1/does-not-exist` | `404` standard JSON error envelope (no HTML error page). |
+| IA-22 | Error Handling | Unknown route `/api/does-not-exist` | `404` standard JSON error envelope (no HTML error page). |
 
 ---
 
@@ -126,20 +133,20 @@ Using **Vitest + React Testing Library** (with mocked API services):
 
 ## 5. End-to-End Scenarios (Manual + Postman Verification)
 
-Executed against the local full-stack app (Phase 5) and live Render/Vercel deployment (Phase 6):
+Use these scenarios for local and hosted smoke checks. See the [testing report](TESTING_REPORT.md#phase-9-verification) for the recorded local checks.
 
 1. **E2E-1 — Happy Path Release Workflow:**
    Create project → register 5 services (`Web Checkout`, `Orders API`, `Payments API`, `Billing DB`, `Stripe Gateway`) → map 4 dependencies → create `Database schema change` on `Payments API` → run impact analysis (expect `Orders API` direct, `Web Checkout` indirect) → generate checklist → verify empty approval is blocked → pass all required checks → verify 100% readiness → approve change → verify controls lock → inspect Dashboard KPIs & Activity timeline.
 2. **E2E-2 — Circular Dependency Safety:**
-   Add `Auth API -> User API` and `User API -> Auth API` → view React Flow graph (confirm cycle badge renders) → run impact analysis on `User API` → verify immediate completion, zero duplicates, `Auth API` marked Direct, `hasCycle: true`.
+   Add `Auth API -> User API` and `User API -> Auth API` → inspect the React Flow graph → run impact analysis on `User API` → verify completion, zero duplicates, `Auth API` marked Direct, and the circular dependency warning.
 3. **E2E-3 — Stale Snapshot & Re-analysis Gate:**
    After analysis on `Payments API`, add `Admin Portal -> Payments API` → confirm stale banner appears → confirm approval is rejected even if old checks pass → re-run analysis → confirm `Admin Portal` appears → generate/pass checks for `Admin Portal` → approve succeeds.
 4. **E2E-4 — Blocking & Recovery:**
-   Mark a required check `Failed` with actual outcome → block change with reason → verify status `Blocked` on Dashboard and Change list → fix check to `Passed` → verify status returns to `In Validation` and readiness updates to 100%.
+   Mark a required check `Failed` with actual outcome → verify the readiness panel shows the blocking reason → fix the check to `Passed` → verify readiness updates and approval is enabled when all gates pass.
 5. **E2E-5 — Safe Delete & Integrity Protection:**
    Attempt deleting a service with dependencies (blocked with counts); remove dependencies; attempt deleting service referenced by a change request (still blocked). Confirm cross-project API requests fail cleanly via Postman.
 6. **E2E-6 — Production Deployment & Deep-Link Refresh:**
-   Open live Vercel URL → refresh browser directly on `/projects/:id/changes/:changeId/readiness` → confirm zero 404 SPA errors and live Render/Atlas responses.
+   Open live Vercel URL → refresh browser directly on `/projects/:projectId/changes/:changeId` → confirm that the SPA loads and its API calls reach the hosted backend.
 
 ---
 
