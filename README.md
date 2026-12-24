@@ -123,9 +123,17 @@ npm run build
 
 The frontend runs on Vercel, the API runs on Railway, and the demo database runs on MongoDB Atlas. Both the workspace and API are public and writable. Use fictional records only. [Deployment guide](docs/DEPLOYMENT.md)
 
-## AI development experience
+<a name="ai-development-experience"></a>
 
-The author used Code0 for architecture exploration, API and data integrity review, graph and approval logic review, frontend debugging, and engineering verification. The author independently ran the Phase 6A tests, lint, and build. The evidence log distinguishes those results from Code0's review runs and Codex's later implementation and QA. [Code0 development evidence](docs/CODE0_USAGE.md) · [Assessment checklist](docs/ASSESSMENT_CHECKLIST.md)
+## Code0 Development Experience
+
+- **Architecture and codebase exploration.** I used Code0 to trace the initial health-check scaffold and identify missing domain models, CRUD routes, and database tests. The baseline supports that inventory, and the current app includes all three.
+- **REST API and database integrity review.** Code0 traced request validation, cross-project guards, and MongoDB indexes. The review reported 34 passing tests and flagged graph revision consistency and PATCH coverage for follow-up.
+- **BFS impact analysis and readiness logic.** Code0 reviewed reverse BFS, cycle detection, and readiness gates, reporting 48 passing backend tests. The reviewed cases cover shortest dependency paths and blocked approval when verification is incomplete.
+- **Frontend debugging and regression testing.** Code0 traced stale responses, search traffic, and checklist refresh issues, informing route guards, debounced search, and draft preservation. My Mac run passed 48 backend and 15 frontend tests, lint, and the production build.
+- **Approval integrity and engineering reliability.** Code0 reproduced stale evidence reuse and flagged write races. After the Phase 7B fixes, its four in-memory follow-up probes confirmed that materially changed requests require fresh evidence.
+
+[Code0 evidence log and pending personal checks](docs/CODE0_USAGE.md) · [Assessment checklist](docs/ASSESSMENT_CHECKLIST.md)
 
 ## Known limitations
 
