@@ -127,13 +127,13 @@ The frontend runs on Vercel, the API runs on Railway, and the demo database runs
 
 ## Code0 Development Experience
 
-- **Architecture and codebase exploration.** I used Code0 to trace the initial health-check scaffold and identify missing domain models, CRUD routes, and database tests. The baseline supports that inventory, and the current app includes all three.
-- **REST API and database integrity review.** Code0 traced request validation, cross-project guards, and MongoDB indexes. The review reported 34 passing tests and flagged graph revision consistency and PATCH coverage for follow-up.
-- **BFS impact analysis and readiness logic.** Code0 reviewed reverse BFS, cycle detection, and readiness gates, reporting 48 passing backend tests. The reviewed cases cover shortest dependency paths and blocked approval when verification is incomplete.
+- **Architecture and codebase exploration.** I used Code0 to trace the initial health-check scaffold and identify missing domain models, CRUD routes, and database tests. I confirmed that the health-check scaffold gained domain models, API routes, and a replica-set test harness.
+- **REST API and database integrity review.** Code0 traced request validation, cross-project guards, and MongoDB indexes. My later run passed all 29 API and model tests, including cross-project and duplicate checks.
+- **BFS impact analysis and readiness logic.** Code0 reviewed reverse BFS, cycle detection, and readiness gates, reporting 48 passing backend tests. My focused rerun passed all 14 core logic and workflow tests, including shortest paths and approval gates.
 - **Frontend debugging and regression testing.** Code0 traced stale responses, search traffic, and checklist refresh issues, informing route guards, debounced search, and draft preservation. My Mac run passed 48 backend and 15 frontend tests, lint, and the production build.
-- **Approval integrity and engineering reliability.** Code0 reproduced stale evidence reuse and flagged write races. After the Phase 7B fixes, its four in-memory follow-up probes confirmed that materially changed requests require fresh evidence.
+- **Approval integrity and engineering reliability.** Code0 reproduced stale evidence reuse and flagged write races. After the fixes, my run passed all 13 approval-integrity tests covering evidence reset, write conflicts, and rollback.
 
-[Code0 evidence log and pending personal checks](docs/CODE0_USAGE.md) · [Assessment checklist](docs/ASSESSMENT_CHECKLIST.md)
+[Code0 evidence log and personal verification](docs/CODE0_USAGE.md) · [Assessment checklist](docs/ASSESSMENT_CHECKLIST.md)
 
 ## Known limitations
 
