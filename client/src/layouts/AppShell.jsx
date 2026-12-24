@@ -136,12 +136,12 @@ export function AppShell() {
     <div className="flex flex-col h-full">
       <div className="h-14 px-4 flex items-center justify-between border-b border-[#E5E5E5]">
         <Link to="/" className="flex items-center gap-2.5 min-w-0">
-          <div
+          <img
+            src="/favicon.svg"
+            alt=""
             aria-hidden="true"
-            className="w-7 h-7 rounded bg-[#111111] text-white text-xs font-semibold flex items-center justify-center shrink-0"
-          >
-            CL
-          </div>
+            className="w-7 h-7 shrink-0 rounded-md"
+          />
           <span className="text-sm font-semibold tracking-tight text-[#111111] truncate">
             ChangeLens
           </span>
