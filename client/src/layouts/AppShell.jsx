@@ -5,19 +5,16 @@ import {
   GitBranch,
   GitPullRequest,
   LayoutDashboard,
-  Lock,
   Menu,
   Server,
   X,
 } from 'lucide-react';
 import { useProjects } from '../context/ProjectContext.jsx';
-import { useDemoAccess } from '../components/auth/DemoAccessGate.jsx';
 import { fetchHealthStatus } from '../services/healthService.js';
 import { isAbortError } from '../services/apiClient.js';
 
 function HealthPill() {
-  const { initialHealth } = useDemoAccess();
-  const [state, setState] = useState(() => initialHealth || { status: 'loading', db: null });
+  const [state, setState] = useState({ status: 'loading', db: null });
 
   const checkHealth = useCallback((signal) => {
     setState((prev) => ({ status: 'loading', db: prev.db }));
@@ -32,14 +29,10 @@ function HealthPill() {
   }, []);
 
   useEffect(() => {
-    if (initialHealth) {
-      setState(initialHealth);
-      return undefined;
-    }
     const controller = new AbortController();
     checkHealth(controller.signal);
     return () => controller.abort();
-  }, [initialHealth, checkHealth]);
+  }, [checkHealth]);
 
   const baseBtn =
     'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C]';
@@ -102,7 +95,6 @@ export function AppShell() {
   const navigate = useNavigate();
   const location = useLocation();
   const { projects, activeProjectId, setActiveProjectId } = useProjects();
-  const { accessProtected, publicDemoMode, lockDemo } = useDemoAccess();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const selectedProjectId = projectId || activeProjectId;
@@ -224,24 +216,8 @@ export function AppShell() {
         )}
       </nav>
 
-      <div className="px-4 py-3 border-t border-[#E5E5E5] flex items-center justify-between gap-2 text-[11px] text-[#525252]">
-        <span className="truncate">
-          {accessProtected
-            ? 'Restricted demo'
-            : publicDemoMode
-              ? 'Public demo workspace'
-              : 'ChangeLens workspace'}
-        </span>
-        {accessProtected && (
-          <button
-            type="button"
-            onClick={lockDemo}
-            className="inline-flex items-center gap-1 text-xs font-medium text-neutral-600 hover:text-[#C2410C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] rounded px-1 py-0.5 shrink-0"
-          >
-            <Lock className="w-3 h-3" aria-hidden="true" />
-            Lock
-          </button>
-        )}
+      <div className="px-4 py-3 border-t border-[#E5E5E5] text-[11px] text-[#525252]">
+        <span className="truncate block">Public demo · fictional data</span>
       </div>
     </div>
   );

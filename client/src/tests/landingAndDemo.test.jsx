@@ -16,7 +16,7 @@ vi.mock('../services/projectsApi.js', () => ({
   deleteProject: vi.fn(),
 }));
 
-describe('Landing Page and /demo redirect', () => {
+describe('Landing Page and public workspace access', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -54,7 +54,7 @@ describe('Landing Page and /demo redirect', () => {
     expect(healthService.fetchHealthStatus).not.toHaveBeenCalled();
   });
 
-  it('redirects /demo directly to the passwordless workspace when publicDemoMode=true', async () => {
+  it('redirects /demo directly to /projects with no authentication screen or lock button', async () => {
     window.history.pushState({}, '', '/demo');
     healthService.fetchHealthStatus.mockResolvedValue({
       success: true,
@@ -64,8 +64,6 @@ describe('Landing Page and /demo redirect', () => {
         api: 'available',
         environment: 'production',
         database: 'connected',
-        publicDemoMode: true,
-        accessProtected: false,
         timestamp: '2026-12-24T09:00:00.000Z',
       },
     });
@@ -77,8 +75,7 @@ describe('Landing Page and /demo redirect', () => {
       expect(screen.getByText('No projects yet')).toBeInTheDocument();
     });
     expect(window.location.pathname).toBe('/projects');
-    expect(screen.queryByText('ChangeLens Demo Access')).not.toBeInTheDocument();
+    expect(screen.queryByText(/access key/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^lock$/i })).not.toBeInTheDocument();
-    expect(screen.getByText('Public demo workspace')).toBeInTheDocument();
   });
 });

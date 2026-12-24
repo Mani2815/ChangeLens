@@ -5,33 +5,6 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:500
   ''
 );
 
-const DEMO_KEY_STORAGE = 'changelens_demo_access_key';
-export const DEMO_UNAUTHORIZED_EVENT = 'changelens:demo-unauthorized';
-
-export function getDemoAccessKey() {
-  try {
-    return window.sessionStorage?.getItem?.(DEMO_KEY_STORAGE) || '';
-  } catch {
-    return '';
-  }
-}
-
-export function setDemoAccessKey(key) {
-  try {
-    if (key) {
-      window.sessionStorage?.setItem?.(DEMO_KEY_STORAGE, key);
-    } else {
-      window.sessionStorage?.removeItem?.(DEMO_KEY_STORAGE);
-    }
-  } catch {
-    // Ignore restricted storage contexts.
-  }
-}
-
-export function clearDemoAccessKey() {
-  setDemoAccessKey('');
-}
-
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: 10000,
@@ -39,29 +12,6 @@ export const apiClient = axios.create({
     'Content-Type': 'application/json',
   },
 });
-
-apiClient.interceptors.request.use((config) => {
-  const key = getDemoAccessKey();
-  if (key) {
-    config.headers = config.headers || {};
-    config.headers['x-demo-access-key'] = key;
-  }
-  return config;
-});
-
-apiClient.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    const code = error?.response?.data?.error?.code;
-    if (error?.response?.status === 401 && code === 'DEMO_ACCESS_REQUIRED') {
-      clearDemoAccessKey();
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent(DEMO_UNAUTHORIZED_EVENT));
-      }
-    }
-    return Promise.reject(error);
-  }
-);
 
 export function extractApiErrorMessage(error) {
   const apiError = error?.response?.data?.error;

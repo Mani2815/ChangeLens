@@ -9,8 +9,6 @@ import { AppError } from './utils/AppError.js';
 export function createApp({
   allowedOrigins = ['http://localhost:5173'],
   environment = process.env.NODE_ENV || 'development',
-  demoAccessKey = '',
-  publicDemoMode = false,
   configureTestRoutes,
 } = {}) {
   const app = express();
@@ -28,14 +26,14 @@ export function createApp({
         }
         return callback(new AppError(403, 'CORS_ORIGIN_DENIED', 'Origin is not allowed by CORS.'));
       },
-      allowedHeaders: ['Content-Type', 'Authorization', 'x-demo-access-key'],
+      allowedHeaders: ['Content-Type'],
       credentials: false,
     })
   );
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: false, limit: '1mb' }));
 
-  app.use('/api', createApiRouter({ environment, demoAccessKey, publicDemoMode }));
+  app.use('/api', createApiRouter({ environment }));
 
   if (typeof configureTestRoutes === 'function') {
     configureTestRoutes(app);

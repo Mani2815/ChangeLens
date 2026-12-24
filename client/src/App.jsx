@@ -1,7 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ProjectProvider } from './context/ProjectContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
-import { DemoAccessGate } from './components/auth/DemoAccessGate.jsx';
 import { AppShell } from './layouts/AppShell.jsx';
 import { LandingPage } from './pages/LandingPage.jsx';
 import { ProjectsPage } from './pages/ProjectsPage.jsx';
@@ -14,11 +13,9 @@ import { NotFoundPage } from './pages/NotFoundPage.jsx';
 
 function WorkspaceLayout() {
   return (
-    <DemoAccessGate>
-      <ProjectProvider>
-        <AppShell />
-      </ProjectProvider>
-    </DemoAccessGate>
+    <ProjectProvider>
+      <AppShell />
+    </ProjectProvider>
   );
 }
 

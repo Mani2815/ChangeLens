@@ -16,18 +16,13 @@ async function startServer() {
     }
   }
 
-  const effectiveAccessKey = config.PUBLIC_DEMO_MODE ? '' : config.DEMO_ACCESS_KEY;
   const app = createApp({
     allowedOrigins: config.allowedOrigins,
     environment: config.NODE_ENV,
-    demoAccessKey: effectiveAccessKey,
-    publicDemoMode: config.PUBLIC_DEMO_MODE,
   });
 
   const server = app.listen(config.PORT, () => {
-    console.log(
-      `[Server] ChangeLens API listening on port ${config.PORT} (${config.NODE_ENV}, publicDemoMode=${config.PUBLIC_DEMO_MODE}, accessProtected=${Boolean(effectiveAccessKey)})`
-    );
+    console.log(`[Server] ChangeLens API listening on port ${config.PORT} (${config.NODE_ENV})`);
   });
 
   server.on('error', async (error) => {
