@@ -1,10 +1,10 @@
 # ChangeLens
 
-**Live Demo:** [change-lens-nine.vercel.app](https://change-lens-nine.vercel.app) · **Workspace:** [change-lens-nine.vercel.app/projects](https://change-lens-nine.vercel.app/projects) · **API Health:** [changelens-production-00ecb394.up.railway.app/api/health](https://changelens-production-00ecb394.up.railway.app/api/health) · **Source:** [github.com/Mani2815/ChangeLens](https://github.com/Mani2815/ChangeLens)
+**[Open the live ChangeLens demo](https://change-lens-nine.vercel.app/)** · [Open workspace](https://change-lens-nine.vercel.app/projects) · [API health](https://changelens-production-00ecb394.up.railway.app/api/health)
 
 ChangeLens helps engineering teams see which services may be affected by a change, record manual verification, and decide whether the change is ready for release. It is a MERN application built for the Frigga Cloud Private Limited software developer intern assessment.
 
-The public deployment runs directly against a dedicated fictional MongoDB Atlas demo database (`changelens_demo`) preloaded with **TalentHub** and **ShopFlow** — no access key or login required. `/demo` redirects directly into `/projects`.
+The orange, white, and black landing page previews a fictional ShopFlow change. **Launch Demo** opens the shared workspace, where **TalentHub** and **ShopFlow** are available without credentials.
 
 When an API contract or database schema changes, the team may know the immediate consumer and still miss a service several hops away. ChangeLens turns a project’s dependency map into an impact report, links each potentially affected service to a checklist, and records the release decision with its evidence.
 
@@ -17,11 +17,11 @@ When an API contract or database schema changes, the team may know the immediate
 
 The project dashboard summarizes services, dependencies, change requests, validation progress, and recent activity.
 
-![TalentHub project dashboard with topology metrics and release activity](docs/screenshots/dashboard.png)
+![Deployed ChangeLens landing page with the ShopFlow graph preview](docs/screenshots/landing.png)
 
-![Interactive dependency graph for the six fictional TalentHub services](docs/screenshots/dependency-graph.png)
+![Deployed TalentHub change details showing impact paths and readiness gates](docs/screenshots/change-details.png)
 
-[Full screenshot gallery and local demo walkthrough](docs/screenshots/README.md) · [Change impact and readiness view](docs/screenshots/change-details.png) · [Validation checklist](docs/screenshots/validation-checklist.png)
+[See all nine deployed screenshots](docs/screenshots/README.md) · [Projects](docs/screenshots/projects.png) · [Dashboard](docs/screenshots/dashboard.png) · [Dependency graph](docs/screenshots/dependency-graph.png)
 
 ## Stack and architecture
 
@@ -34,17 +34,15 @@ The project dashboard summarizes services, dependencies, change requests, valida
 
 ```mermaid
 flowchart LR
-    UI["React pages and components"] --> HTTP["Axios client"]
-    HTTP --> API["Express /api"]
-    API --> Guard["Zod validation"]
-    Guard --> Controllers["Controllers"]
-    Controllers --> Services["Domain services"]
+    Vercel["Vercel · React and Vite"] --> Browser["Landing page and live workspace"]
+    Browser -->|Axios over HTTPS| API["Railway · Express /api"]
+    API --> Validation["Zod request validation"]
+    Validation --> Services["Controllers and domain services"]
     Services --> Logic["Impact analysis, checklist and readiness"]
-    Services --> Models["Mongoose models"]
-    Models --> DB[("MongoDB replica set")]
+    Services -->|Mongoose transactions| DB[("Atlas · demo replica set")]
 ```
 
-Projects, services, and dependency edges have separate collections. A change request embeds its impact snapshot, checklist, and timeline. Topology changes and graph revision increments commit together. Approval uses a transaction that coordinates with graph and change request writes. [API reference](docs/API.md) · [Core logic](docs/CORE_LOGIC.md)
+Projects, services, and dependency edges have separate collections. A change request embeds its impact snapshot, checklist, and timeline. Topology changes and graph revision increments commit together. Approval uses a transaction that coordinates with graph and change request writes. [Architecture](docs/ARCHITECTURE.md) · [API reference](docs/API.md) · [Core logic](docs/CORE_LOGIC.md)
 
 ### Reverse-dependency impact analysis
 
@@ -62,11 +60,20 @@ Readiness is the rounded percentage of required checks passed, or zero when ther
 client/           React UI, API adapters, frontend tests, Vercel configuration
 server/
   src/            Express routes, controllers, services, models, validators
-  scripts/        Fictional TalentHub seed
+  scripts/        Fictional TalentHub and ShopFlow seed
   tests/          Unit, API, model, workflow and concurrency tests
   railway.json    Backend start and health check configuration
 docs/             API reference, QA, review records, assessment evidence and screenshots
 ```
+
+## Demonstration projects
+
+| Project | Topology | Seeded change requests |
+| --- | --- | --- |
+| **TalentHub**, recruitment platform | 6 services, 7 dependencies | User Database schema change and Hiring API payload contract change |
+| **ShopFlow**, e-commerce platform | 6 services, 6 dependencies | Inventory Database schema change for warehouse reservations |
+
+The seed starts requests as drafts. Try **Run Impact Analysis** on a local copy to generate the checklist, record verification outcomes, and exercise approval. The [live workspace](https://change-lens-nine.vercel.app/projects) is shared with other visitors.
 
 ## Run locally
 
@@ -97,12 +104,9 @@ npm run seed
 npm run dev
 ```
 
-Open [the local workspace](http://localhost:5173) or check [API health](http://localhost:5001/api/health). The seed is safe to rerun and populates two fictional demo projects on an empty database:
+Open the [local landing page](http://localhost:5173) and select **Launch Demo**, or check [local API health](http://localhost:5001/api/health). The seed adds missing records for both projects.
 
-- **TalentHub** (Recruitment Management Platform) — six services, seven dependencies, and two draft change requests (`User Database` schema change and `Hiring API` contract change).
-- **ShopFlow** (E-commerce Platform) — six services, six dependencies, and one draft change request (`Inventory Database` schema change demonstrating direct and indirect blast radius).
-
-All seeded requests start as drafts with zero fabricated analysis snapshots or completed validation evidence. Run analysis and record outcomes through the UI. Use `npm run dev:server` and `npm run dev:client` to start the processes separately. If port 5001 is occupied, set a free `PORT` in `server/.env` and update `VITE_API_BASE_URL` in `client/.env` to match.
+Use `npm run dev:server` and `npm run dev:client` to start the processes separately. If port 5001 is occupied, choose another `PORT` in `server/.env` and update `VITE_API_BASE_URL` in `client/.env`.
 
 ## Quality checks
 
@@ -113,17 +117,11 @@ npm run format:check
 npm run build
 ```
 
-`npm run test:server` and `npm run test:client` run the suites separately. The default backend test harness starts an isolated MongoDB replica set and needs loopback socket access and a supported MongoDB binary. The frontend production output is `client/dist/`. The latest local verification passed **63 backend tests (6 files)** and **19 frontend tests (3 files)**, lint, formatting, and the build. [Final submission audit](docs/SUBMISSION_AUDIT.md)
+`npm run test:server` and `npm run test:client` run the suites separately. The default backend test harness starts an isolated MongoDB replica set and needs loopback socket access and a supported MongoDB binary. The frontend production output is `client/dist/`. The latest local verification passed **63 backend tests (6 files)** and **19 frontend tests (3 files)**, lint, formatting, and the build. [Deployed release verification](docs/TESTING_REPORT.md#deployed-release-verification)
 
 ## Deployment
 
-Live deployments are active on Vercel (frontend), Railway (API), and MongoDB Atlas (dedicated fictional demo replica set):
-
-- **Landing page:** [change-lens-nine.vercel.app](https://change-lens-nine.vercel.app)
-- **Live demo workspace:** [change-lens-nine.vercel.app/projects](https://change-lens-nine.vercel.app/projects) (`/demo` redirects here)
-- **Backend health check:** [changelens-production-00ecb394.up.railway.app/api/health](https://changelens-production-00ecb394.up.railway.app/api/health)
-
-For the public assessment demo, the workspace and API are directly accessible with no authentication layer, backed only by the dedicated fictional `changelens_demo` database. [Deployment guide](docs/DEPLOYMENT.md)
+The frontend runs on Vercel, the API runs on Railway, and the demo database runs on MongoDB Atlas. Both the workspace and API are public and writable. Use fictional records only. [Deployment guide](docs/DEPLOYMENT.md)
 
 ## AI development experience
 
@@ -132,6 +130,6 @@ The author used Code0 for architecture exploration, API and data integrity revie
 ## Known limitations
 
 - Potential impact depends on the manually registered topology. Validation outcomes are entered by people. Approval records a decision in ChangeLens.
-- The public assessment demo has no user accounts, authentication, reviewer roles, or approval attribution. Use it exclusively with fictional data.
+- The public demo has no accounts or reviewer attribution. Visitors share editable records, so demo data can change between visits. Keep personal and production data out of the workspace.
 - The lifecycle is Draft, In Review, and Approved. Readiness computes blockers. There is no separate block or cancel action.
 - Large graphs and long-lived change requests can make saved paths and embedded history expensive. A project-wide graph revision can invalidate otherwise unrelated open reviews.

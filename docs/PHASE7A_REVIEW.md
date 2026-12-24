@@ -1,5 +1,7 @@
 # ChangeLens | Phase 7A independent engineering review
 
+> Historical review. The deployment status and access recommendations below describe the reviewed revision. The [deployed release verification](TESTING_REPORT.md#deployed-release-verification) records the current public demo.
+
 23 December 2026 · Local working tree on `main` · Provisional assessment
 
 **Phase 8 verdict — HOLD deployment.** Preparation can proceed. A change can regain approval eligibility using evidence recorded before its type and graph revision changed. The reviewed source also needs a reproducible release commit and current QA evidence. Keep any assessment deployment access-restricted and use fictional data.

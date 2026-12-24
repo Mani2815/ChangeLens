@@ -1,5 +1,7 @@
 # ChangeLens — Phase 6A Full-Stack Debugging & Refactoring Review
 
+> Historical Code0 review. For current application behavior and QA, see the [architecture](ARCHITECTURE.md) and [testing report](TESTING_REPORT.md#deployed-release-verification).
+
 **Date:** 2026-12-23  
 **Scope:** Frontend–backend request tracing, integration defect confirmation, minimal frontend corrections, regression tests, lint, and production build.  
 **Source of truth:** Local ChangeLens working tree (includes uncommitted Phase 4–6 work). CodeZero organisation index has no repositories; absence in the index is not evidence of absence here.  

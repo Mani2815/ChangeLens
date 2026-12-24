@@ -1,7 +1,7 @@
 # ChangeLens — Project Requirements
 
 **Document Version:** 1.0 (Phase 0 Blueprint)  
-**Status:** Historical Phase 0 scope. Use the [assessment checklist](ASSESSMENT_CHECKLIST.md) for recruitment requirements and current evidence.
+**Status:** Historical Phase 0 scope. Use the [assessment checklist](ASSESSMENT_CHECKLIST.md) for recruitment requirements and current evidence. The [deployed architecture](ARCHITECTURE.md) supersedes the early hosting and implementation proposals below.
 
 **Project Name:** ChangeLens — Dependency-Aware Software Change Impact & Validation Platform  
 **Assessment Context:** Frigga Cloud Labs — Software Developer Intern Technical Assessment (72-hour window)

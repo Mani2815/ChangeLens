@@ -1,11 +1,11 @@
 # ChangeLens — REST API Documentation
 
 **Base URL (Local Development):** `http://localhost:5001/api`  
-**Scope:** Current local API, including restricted demo access
+**Hosted API:** [Railway health](https://changelens-production-00ecb394.up.railway.app/api/health)
 
 > **Algorithm Guide:** See [`docs/CORE_LOGIC.md`](CORE_LOGIC.md) for BFS traversal details, complexity analysis, checklist templates, readiness gates, and concurrency trade-offs.
 
-> **Demo access** — When the server has a `DEMO_ACCESS_KEY`, data routes require it via `x-demo-access-key` or `Authorization: Bearer`. Production requires the key. The health endpoint remains public for probes. Use fictional data in this shared workspace. [Deployment and access configuration](DEPLOYMENT.md)
+> **Public demo** — Both read and write endpoints are accessible. Use fictional data only. Approval gates enforce workflow state and evidence. [Deployment configuration](DEPLOYMENT.md)
 
 ---
 
@@ -37,7 +37,6 @@
 | `200` | Successful read, update, or delete |
 | `201` | Resource created |
 | `400` | Invalid ObjectId, Zod validation error, unknown/protected field, self-dependency, cross-project reference, invalid check rule |
-| `401` | Configured demo key is missing or invalid (`DEMO_ACCESS_REQUIRED`) |
 | `404` | Referenced resource or route does not exist |
 | `409` | Duplicate unique key (`E11000`), safe-delete conflict (`PROJECT_IN_USE` / `SERVICE_IN_USE`), or locked `approved` change request |
 | `500` | Unexpected server error (stack traces and credentials are never leaked) |
@@ -48,7 +47,7 @@
 ## Implemented Endpoints
 
 ### Health
-- **`GET /api/health`** — Returns API availability, environment, real Mongoose database readiness (`connected | disconnected | connecting | disconnecting | not_configured`), the `accessProtected` flag, and an ISO-8601 timestamp.
+- **`GET /api/health`** — Returns API availability, environment, real Mongoose database readiness (`connected | disconnected | connecting | disconnecting | not_configured`), and an ISO-8601 timestamp.
 
 ### Projects
 | Method | Endpoint | Description |

@@ -1,17 +1,19 @@
 # ChangeLens screenshot gallery
 
-Captured on 24 December 2026 from the running production frontend build, Express API, and a disposable local MongoDB replica set. All records came from the fictional TalentHub seed. The screenshots show the request after analysis with five required checks pending.
+Captured from the [deployed ChangeLens app](https://change-lens-nine.vercel.app/) on 24 December 2026. Workspace and landing views use 2160 × 1350 pixel captures. The impact, checklist, and readiness images show focused browser captures at the same pixel scale.
 
 | View | What it shows |
 | --- | --- |
-| [Dashboard](dashboard.png) | Project metrics, validation progress, and recent activity |
-| [Service catalog](service-catalog.png) | Six fictional services with types and criticality |
-| [Dependency graph](dependency-graph.png) | Seven directed edges and the graph controls |
-| [Change request details](change-details.png) | Request metadata, impact summary, readiness, and activity |
-| [Impact analysis](impact-analysis.png) | Two direct and two indirect dependents with shortest paths |
-| [Validation checklist](validation-checklist.png) | Five required checks covering the target and four affected services |
-| [Release readiness](release-readiness.png) | Current analysis and service coverage with approval blocked on pending checks |
+| [Landing page](landing.png) | Orange, white, and black UI with the interactive fictional ShopFlow preview |
+| [Projects](projects.png) | The live TalentHub and ShopFlow projects |
+| [Dashboard](dashboard.png) | TalentHub topology totals, change requests, readiness, and activity |
+| [Service catalog](service-catalog.png) | Six fictional TalentHub services with types and criticality |
+| [Dependency graph](dependency-graph.png) | Seven directed TalentHub edges and graph controls |
+| [Change request details](change-details.png) | Request metadata, impact analysis, readiness, and activity |
+| [Impact analysis](impact-analysis.png) | Two direct and two indirect dependents of User Database, with shortest paths |
+| [Validation checklist](validation-checklist.png) | Five required manual checks covering the target and affected services |
+| [Release readiness](release-readiness.png) | Approval blocked while required checks are pending |
 
-## Local demo
+## Walkthrough
 
-Follow the [README setup](../../README.md#run-locally), run the seed, and open [the local workspace](http://localhost:5173). In **TalentHub**, open **Change Requests** and select **Add MFA recovery fields to User Database schema**. Run **Impact Analysis**, follow one dependency path, and inspect **Release Readiness**. Save a note and a passed outcome for each required check. Confirm approval and reload the detail page to see its read-only audit state. The Phase 9 browser run exercised this flow. [Verification report](../TESTING_REPORT.md#phase-9-verification)
+Select **Launch Demo**, open **TalentHub** or **ShopFlow**, and navigate from the service catalog and graph to the project’s change requests. The change details, impact, checklist, and readiness captures used a temporary fictional TalentHub request. It was removed after verification. For a complete approval walkthrough use the [local seed and startup instructions](../../README.md#run-locally) and follow the same flow on your own database. [Live smoke evidence](../TESTING_REPORT.md#deployed-release-verification)

@@ -1,5 +1,7 @@
 # ChangeLens Phase 7C | Targeted release verification
 
+> Historical review. The deployment status and access recommendations below describe the reviewed revision. The [deployed release verification](TESTING_REPORT.md#deployed-release-verification) records the current public demo.
+
 24 December 2026 · Local working tree based on `553cca1` · Read-only application review
 
 **Phase 8 — GO for restricted demo preparation. HOLD evaluator access until the release candidate and access boundary are verified. No unrestricted public deployment.** The original type-change defect and the reviewed transaction races are addressed. The largest remaining submission risk is that the tested application is not reproducible from the current commit. Production data isolation cannot be certified from this checkout.

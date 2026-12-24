@@ -2,7 +2,7 @@
 
 **Document Version:** 1.0 (Phase 0 Blueprint)
 
-This schedule is historical. Current submission status and evidence are in the [assessment checklist](ASSESSMENT_CHECKLIST.md).
+This schedule preserves the original plan, including its proposed hosting providers. The deployed app uses Vercel, Railway, and Atlas. See the [deployment guide](DEPLOYMENT.md) and [assessment checklist](ASSESSMENT_CHECKLIST.md).
 
 **Assessment Window:** 72 Hours total (including planning, coding, testing, deployment, Code0 documentation, and submission audit).  
 **Contingency Buffer:** 6 hours reserved at the end (Hours 66–72).

@@ -1,5 +1,7 @@
 # Phase 4A: Algorithm Review and Edge-Case Analysis — ChangeLens
 
+> Historical Code0 review. For current application behavior and QA, see the [architecture](ARCHITECTURE.md) and [testing report](TESTING_REPORT.md#deployed-release-verification).
+
 **Repository:** ChangeLens  
 **Scope:** Server/backend (`server/`)  
 **Mode:** Read-only review — no modifications

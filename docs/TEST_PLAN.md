@@ -133,7 +133,7 @@ Using **Vitest + React Testing Library** (with mocked API services):
 
 ## 5. End-to-End Scenarios (Manual + Postman Verification)
 
-Use these scenarios for local and hosted smoke checks. See the [testing report](TESTING_REPORT.md#phase-9-verification) for the recorded local checks.
+Use these scenarios for local and hosted smoke checks. See the [testing report](TESTING_REPORT.md#deployed-release-verification) for the latest local and hosted checks.
 
 1. **E2E-1 — Happy Path Release Workflow:**
    Create project → register 5 services (`Web Checkout`, `Orders API`, `Payments API`, `Billing DB`, `Stripe Gateway`) → map 4 dependencies → create `Database schema change` on `Payments API` → run impact analysis (expect `Orders API` direct, `Web Checkout` indirect) → generate checklist → verify empty approval is blocked → pass all required checks → verify 100% readiness → approve change → verify controls lock → inspect Dashboard KPIs & Activity timeline.

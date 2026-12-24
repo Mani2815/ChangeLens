@@ -1,5 +1,7 @@
 # ChangeLens — Full-Stack Integration & Verification Report (Phase 6)
 
+> Historical integration report. The [deployed release verification](TESTING_REPORT.md#deployed-release-verification) supersedes its environment status and local smoke results.
+
 **Date:** 2026-12-23  
 **Scope:** End-to-end API contract audit, integration defect fixes, regression testing, live HTTP workflow verification against real MongoDB (`MongoMemoryServer` / `mongod v7.0.29`), and environment audit.
 
@@ -16,7 +18,7 @@
 | CORS allowlist | **Verified** | `Origin: http://localhost:5173` returned `Access-Control-Allow-Origin: http://localhost:5173` |
 | Chrome DevTools / Playwright | **Unavailable** | `DevToolsActivePort` not found and no global Playwright installed — live browser automation and screenshot captures are **blocked/pending** |
 
-*(To connect persistent development MongoDB: set `MONGODB_URI` in `server/.env` to a local URI such as `mongodb://127.0.0.1:27017/changelens_dev` or a MongoDB Atlas connection string, restart the backend, and run `npm run seed`.)*
+The current development setup requires a transaction-capable replica set. Follow the [README setup](../README.md#run-locally) for the current commands.
 
 ---
 

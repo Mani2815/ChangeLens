@@ -1,4 +1,8 @@
-# ChangeLens Phase 7 QA report
+# ChangeLens testing report
+
+For the current hosted application, see [deployed release verification](#deployed-release-verification). The Phase 7B and Phase 9 runs below are historical.
+
+## Phase 7B baseline
 
 The final local run on 23 December 2026 passed **61 backend tests and 17 frontend tests**, ESLint, and the production frontend build. A separate loopback browser smoke test passed on the built client and real API. The Phase 7 report was missing at the start of the review.
 
@@ -40,14 +44,16 @@ A temporary Chrome automation script used the production frontend build, a same-
 
 The existing Supertest suite provides cross-project rejection, draft retargeting, deletion guards, invalid input, and dashboard coverage. The Postman collection was inspected as a release asset. This run used Supertest and Chrome for execution.
 
-## Evidence still required for deployment
+## Historical Phase 7 follow-ups
 
 - Run CI against the eventual release commit. This checkout had an empty workflows directory and no configured remote.
-- Verify the hosted access gateway protects both the UI and direct API traffic, then check the deployed deep link, HTTPS origin configuration, hosted database health, and the approval flow through that gateway. The loopback browser run used a local SPA fallback and a disposable replica set.
+- Phase 7 proposed a restricted access gateway. The deployed assessment application now uses a shared public workspace with fictional data. Current hosted and local checks are recorded below.
 - Reconcile the draft test-plan scenario for a persisted `blocked` status with the current computed readiness blocker. The local run exercised fail, block, and recover using the implemented workflow.
 - Code0 activity evidence was pending during Phase 7B. The author supplied the confirmed activities in Phase 9. See the [Code0 evidence log](CODE0_USAGE.md).
 
 ## Phase 9 verification
+
+This run predates the orange theme and current public workspace. Its former demo access configuration is superseded.
 
 On 24 December 2026, Codex ran the current working-tree source in a clean temporary copy based on `553cca1`. The copy included untracked source, including the Phase 8 demo access gate, and excluded local environment files and prior build output. All 101 application and configuration files in the tested copy matched the workspace byte for byte. This run is separate from the Phase 7B results above. Environment was macOS arm64, Node.js 25.6.0, npm 11.12.1, MongoDB 7.0.29 as a disposable replica set, and Chrome Headless Shell 152.0.7977.75.
 
@@ -59,7 +65,29 @@ On 24 December 2026, Codex ran the current working-tree source in a clean tempor
 | `npm run format:check` | Exit 0. All matched application files passed. |
 | `VITE_API_BASE_URL=/api npm run build` | Exit 0. Vite 6.4.6 built 2,372 modules in 1.15 seconds. Main JavaScript chunk was 620.93 kB minified and 202.06 kB gzip. |
 | `npm run seed` twice | Exit 0 on both runs. The first created one fictional project, six services, seven edges, and one draft. The second reported no duplicate creations. |
-| `npm run dev` | Vite started on 5173 and Express started on a configured alternate API port with a healthy test database. Port 5001 was occupied during the first attempt. With a temporary demo key configured, a direct request without the key returned 401 and a request with the key returned 200. |
+| `npm run dev` | Vite started on 5173 and Express started on an alternate API port with a healthy isolated database. That run also checked the superseded restricted access configuration. |
 | Local browser smoke and screenshots | Confirmed project overview, service catalog, graph, and change detail pages. Pending evidence blocked approval. The browser saved five fictional verification notes, approved through the confirmation dialog, and reloaded the direct details route into the read-only audit view. The persisted API status was approved. No browser console errors were recorded. [Screenshot gallery](screenshots/README.md) |
 
-Non-blocking warnings covered npm dependency deprecations, the system MongoDB version differing from the memory server’s requested binary, Node’s local-storage test path, and the Vite chunk size. The browser used a loopback server with an SPA fallback in front of the built client and Express app. Hosted deployment and remote CI were outside this run. The local demo access behavior is covered by the API and frontend suites.
+Non-blocking warnings covered npm dependency deprecations, the system MongoDB version differing from the memory server’s requested binary, Node’s local-storage test path, and the Vite chunk size. The browser used a loopback server with an SPA fallback in front of the built client and Express app. Hosted deployment and remote CI were outside this run. The historical access tests applied to the earlier configuration.
+
+## Deployed release verification
+
+24 December 2026. Application source `ef062b390aaefe6e86a8bc428f11614cfdacf73c` was tested from a clean Git archive. Dependencies installed from all three lockfiles using a local npm cache and the system MongoDB binary. Local checks used Node.js 25.6.0, npm 11.12.1, Vitest 3.2.7, MongoDB 7.0.29 on a disposable replica set, and Chrome Headless Shell 152.0.7977.75.
+
+| Check | Result |
+| --- | --- |
+| `TEST_MONGODB_URI='' npm test` | Passed. **63 backend tests in 6 files and 19 frontend tests in 3 files.** |
+| `npm run lint` | Passed with no diagnostics. |
+| `npm run format:check` | Passed for all matched files. |
+| `npm run build` with the deployed `VITE_API_BASE_URL` | Passed in 1.14 seconds. Vite 6.4.6 transformed 2,373 modules. The 636.45 kB JavaScript bundle and 47.69 kB stylesheet matched the assets served by Vercel byte for byte. |
+| Local seed and approval smoke | Seeded TalentHub and ShopFlow in a disposable database. A second run created no duplicate records. Pending checks blocked approval. Five browser saves enabled approval, and the approved audit state persisted after deep-link reload. |
+
+Warnings covered MongoDB’s system binary version, Node’s local-storage path, dependency deprecations, and the JavaScript chunk size. All listed commands exited successfully.
+
+### Hosted checks
+
+- [Landing page](https://change-lens-nine.vercel.app/) returned HTTP 200. **Launch Demo** and `/demo` opened [Projects](https://change-lens-nine.vercel.app/projects) without credentials. A fresh Chrome session loaded the overview and direct change-detail URLs without console or network errors.
+- [Railway health](https://changelens-production-00ecb394.up.railway.app/api/health) returned HTTP 200 with `healthy`, `connected`, and `production`. The API returned the deployed origin in its CORS response and the browser loaded both projects directly.
+- TalentHub showed six services, seven dependencies, and two seeded drafts. ShopFlow showed six services, six dependencies, and one seeded draft.
+- The temporary fictional TalentHub request produced two direct and two indirect dependents and five required checks. Pending checks disabled approval. A saved failed result persisted after reload and kept approval blocked. Cleanup returned the temporary request to draft, deleted it, and verified both original TalentHub drafts remained. Final approval was exercised locally to avoid leaving an irreversible record in the shared demo.
+- Nine [screenshots](screenshots/README.md) came from the deployed app. No cloud database administration or hosted CI run was part of this verification.

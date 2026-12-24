@@ -13,7 +13,7 @@ The project author confirmed five activities using the Frigga Cloud Code0 VS Cod
 - **Objective and assistance.** The initial MERN scaffold needed a plan for turning the health-check application into a persistent engineering workspace. Code0 helped the author trace the frontend-to-API dependencies, identify the model and CRUD layers still needed, and flag the absence of database test infrastructure.
 - **Files.** The baseline shows the wiring in `client/src/App.jsx`, `client/src/services/apiClient.js`, `server/src/app.js`, `server/src/config/db.js`, `server/src/routes/health.routes.js`, and `server/tests/health.test.js`.
 - **Independent verification.** The author confirmed using Code0 for this exploration. A separate personal verification run was not supplied. The baseline commit `553cca1` supports the scaffold inventory.
-- **Outcome.** The missing work became concrete implementation tasks. The current tree contains the four domain models, project-scoped API resources, and an isolated MongoDB test harness. [Architecture blueprint](ARCHITECTURE.md) · [Models](../server/src/models) · [Test database setup](../server/tests/setup/testDb.js)
+- **Outcome.** The missing work became concrete implementation tasks. The current tree contains the four domain models, project-scoped API resources, and an isolated MongoDB test harness. [Original architecture blueprint](https://github.com/Mani2815/ChangeLens/blob/553cca1afa2e01444185e8cead2e403989ef076b/docs/ARCHITECTURE.md) · [Models](../server/src/models) · [Test database setup](../server/tests/setup/testDb.js)
 
 ## 2. Phase 3A · API and data integrity review
 

@@ -1,5 +1,7 @@
 # Phase 3A: API and Database Integration Review — ChangeLens
 
+> Historical Code0 review. The [API reference](docs/API.md) describes the current endpoints, and the [testing report](docs/TESTING_REPORT.md#deployed-release-verification) records the latest verification.
+
 **Repository:** ChangeLens  
 **Scope:** Server/backend (`server/`)  
 **Mode:** Read-only review — no modifications

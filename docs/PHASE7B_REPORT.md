@@ -1,5 +1,7 @@
 # ChangeLens Phase 7B report
 
+> Historical review. The deployment status and access recommendations below describe the reviewed revision. The [deployed release verification](TESTING_REPORT.md#deployed-release-verification) records the current public demo.
+
 24 December 2026
 
 **Deployment verdict** — The approval fixes passed local release verification. Keep the unauthenticated workspace off the public internet. A private evaluator demo is the next release target once a complete commit passes CI and the hosted access checks below. See [Phase 7A review](PHASE7A_REVIEW.md) and [QA evidence](TESTING_REPORT.md).

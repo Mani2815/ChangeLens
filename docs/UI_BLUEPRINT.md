@@ -2,7 +2,7 @@
 
 **Document Version:** 1.0 (Phase 0 Blueprint)
 
-This early design records the planned UI. See the [screenshot gallery](screenshots/README.md) for the implemented workflow.
+This blueprint preserves the initial visual and UX plan. The deployed interface uses an orange, white, and black palette with a landing page and a shared live workspace. See the [live screenshot gallery](screenshots/README.md).
 
 **Design Philosophy:** Minimal, high-clarity developer tool inspired by Linear / Vercel / GitHub engineering interfaces. Functional density without clutter, decorative gradients, or unnecessary animations.
 
