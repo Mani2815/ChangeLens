@@ -1,10 +1,10 @@
 # ChangeLens
 
-**Live App:** [change-lens-nine.vercel.app](https://change-lens-nine.vercel.app) · **Read-Only Demo:** [/demo](https://change-lens-nine.vercel.app/demo) · **API Health:** [changelens-production-00ecb394.up.railway.app/api/health](https://changelens-production-00ecb394.up.railway.app/api/health) · **Source:** [github.com/Mani2815/ChangeLens](https://github.com/Mani2815/ChangeLens)
+**Live Demo:** [change-lens-nine.vercel.app](https://change-lens-nine.vercel.app) · **Workspace:** [change-lens-nine.vercel.app/projects](https://change-lens-nine.vercel.app/projects) · **API Health:** [changelens-production-00ecb394.up.railway.app/api/health](https://changelens-production-00ecb394.up.railway.app/api/health) · **Source:** [github.com/Mani2815/ChangeLens](https://github.com/Mani2815/ChangeLens)
 
 ChangeLens helps engineering teams see which services may be affected by a change, record manual verification, and decide whether the change is ready for release. It is a MERN application built for the Frigga Cloud Private Limited software developer intern assessment.
 
-The public landing page (`/`) and interactive read-only preview (`/demo`) use synthetic sample data with zero passkey required. The persistent live workspace (`/projects`) remains protected server-side by `DEMO_ACCESS_KEY`.
+The public demo uses intentional passwordless access (`PUBLIC_DEMO_MODE=true`) backed exclusively by a dedicated fictional MongoDB Atlas demo database (`changelens_demo`) preloaded with **TalentHub** and **ShopFlow**. Non-demo production deployments still require `DEMO_ACCESS_KEY` (minimum 16 characters). `/demo` redirects directly into `/projects`.
 
 When an API contract or database schema changes, the team may know the immediate consumer and still miss a service several hops away. ChangeLens turns a project’s dependency map into an impact report, links each potentially affected service to a checklist, and records the release decision with its evidence.
 
@@ -89,7 +89,8 @@ Configure the replica set and set `MONGODB_URI` in `server/.env`. For a local re
 | `server/.env` | `MONGODB_URI` | Connection URI for the application replica set database. Keep credentials server-side. |
 | `server/.env` | `PORT`, `NODE_ENV` | Defaults are `5001`, `development`. |
 | `server/.env` | `CLIENT_ORIGIN` | Defaults to `http://localhost:5173`. Supports a comma-separated list. |
-| `server/.env` | `DEMO_ACCESS_KEY` | Leave blank for open local development. Production requires a shared key of at least 16 characters. |
+| `server/.env` | `PUBLIC_DEMO_MODE` | Defaults to `false`. Set to `true` only for an intentional passwordless public demo backed by a dedicated fictional database (`changelens_demo`). |
+| `server/.env` | `DEMO_ACCESS_KEY` | Leave blank for local dev or when `PUBLIC_DEMO_MODE=true`. Required (≥16 chars) in production when `PUBLIC_DEMO_MODE=false`. |
 | Test process environment | `TEST_MONGODB_URI` | Leave unset for the disposable local replica set. An external test URI must point to a dedicated, erasable database named exactly `changelens_test`. |
 | `client/.env` | `VITE_API_BASE_URL` | Defaults to `http://localhost:5001/api`. This is public browser configuration. |
 
@@ -114,18 +115,17 @@ npm run format:check
 npm run build
 ```
 
-`npm run test:server` and `npm run test:client` run the suites separately. The default backend test harness starts an isolated MongoDB replica set and needs loopback socket access and a supported MongoDB binary. The frontend production output is `client/dist/`. The latest local verification passed **63 backend tests (6 files)** and **21 frontend tests (4 files)**, lint, formatting, and the build. [Final submission audit](docs/SUBMISSION_AUDIT.md)
+`npm run test:server` and `npm run test:client` run the suites separately. The default backend test harness starts an isolated MongoDB replica set and needs loopback socket access and a supported MongoDB binary. The frontend production output is `client/dist/`. The latest local verification passed **64 backend tests (6 files)** and **21 frontend tests (4 files)**, lint, formatting, and the build. [Final submission audit](docs/SUBMISSION_AUDIT.md)
 
 ## Deployment
 
-Live deployments are active on Vercel (frontend), Railway (API), and MongoDB Atlas (dedicated demo replica set):
+Live deployments are active on Vercel (frontend), Railway (API), and MongoDB Atlas (dedicated fictional demo replica set):
 
 - **Landing page:** [change-lens-nine.vercel.app](https://change-lens-nine.vercel.app)
-- **Public read-only demo preview:** [change-lens-nine.vercel.app/demo](https://change-lens-nine.vercel.app/demo)
-- **Protected workspace:** [change-lens-nine.vercel.app/projects](https://change-lens-nine.vercel.app/projects) (protected by `DEMO_ACCESS_KEY`, shared separately with evaluators)
+- **Live demo workspace:** [change-lens-nine.vercel.app/projects](https://change-lens-nine.vercel.app/projects) (`/demo` redirects here)
 - **Backend health check:** [changelens-production-00ecb394.up.railway.app/api/health](https://changelens-production-00ecb394.up.railway.app/api/health)
 
-Direct API calls to protected routes return `401 DEMO_ACCESS_REQUIRED` without a valid key. Never commit or place `DEMO_ACCESS_KEY` in `VITE_*` variables. [Deployment guide](docs/DEPLOYMENT.md)
+For the public demo deployment, set `PUBLIC_DEMO_MODE=true` on Railway (against `changelens_demo` only) and remove `DEMO_ACCESS_KEY` only after the updated backend is live. For non-demo production deployments, leave `PUBLIC_DEMO_MODE=false` and set a strong `DEMO_ACCESS_KEY` (≥16 characters). [Deployment guide](docs/DEPLOYMENT.md)
 
 ## AI development experience
 

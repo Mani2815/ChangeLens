@@ -3,14 +3,14 @@ import { ServiceTypeIcon, StatusBadge } from '../ui/index.jsx';
 import { SERVICE_TYPE_LABELS } from '../../utils/constants.js';
 
 const IMPACT_NODE_STYLES = {
-  target: 'border-[#4F46E5] bg-indigo-50/70 ring-1 ring-[#4F46E5]/30',
+  target: 'border-[#EA580C] bg-orange-50/70 ring-1 ring-[#EA580C]/30',
   direct: 'border-[#D97706] bg-amber-50/70 ring-1 ring-[#D97706]/25',
   indirect: 'border-[#DC2626] bg-red-50/70 ring-1 ring-[#DC2626]/25',
-  unaffected: 'border-slate-300 bg-white',
+  unaffected: 'border-neutral-300 bg-white',
 };
 
 const CRITICALITY_DOT = {
-  low: 'bg-slate-400',
+  low: 'bg-neutral-400',
   medium: 'bg-sky-500',
   high: 'bg-[#D97706]',
   critical: 'bg-[#DC2626]',
@@ -20,9 +20,9 @@ export function ServiceNode({ data, selected }) {
   const { service, impactState, impactDepth } = data;
   const baseTone = impactState
     ? IMPACT_NODE_STYLES[impactState] || IMPACT_NODE_STYLES.unaffected
-    : 'border-[#E2E8F0] bg-white';
+    : 'border-[#E5E5E5] bg-white';
 
-  const selectedRing = selected ? 'ring-2 ring-[#4F46E5] border-[#4F46E5]' : '';
+  const selectedRing = selected ? 'ring-2 ring-[#EA580C] border-[#EA580C]' : '';
 
   return (
     <div
@@ -31,19 +31,19 @@ export function ServiceNode({ data, selected }) {
       <Handle
         type="target"
         position={Position.Top}
-        className="!w-2 !h-2 !bg-slate-400 !border-white"
+        className="!w-2 !h-2 !bg-neutral-400 !border-white"
       />
 
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="p-1.5 rounded bg-white border border-[#E2E8F0] text-slate-600 shrink-0">
+          <span className="p-1.5 rounded bg-white border border-[#E5E5E5] text-neutral-600 shrink-0">
             <ServiceTypeIcon type={service.type} className="w-3.5 h-3.5" />
           </span>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#0F172A] truncate" title={service.name}>
+            <p className="text-sm font-semibold text-[#111111] truncate" title={service.name}>
               {service.name}
             </p>
-            <p className="text-[11px] text-[#64748B] truncate">
+            <p className="text-[11px] text-[#525252] truncate">
               {SERVICE_TYPE_LABELS[service.type] || service.type}
             </p>
           </div>
@@ -57,8 +57,8 @@ export function ServiceNode({ data, selected }) {
         />
       </div>
 
-      <div className="mt-2 pt-2 border-t border-slate-200/80 flex items-center justify-between gap-1 text-[11px]">
-        <span className="text-[#64748B] capitalize">{service.criticality}</span>
+      <div className="mt-2 pt-2 border-t border-[#E5E5E5] flex items-center justify-between gap-1 text-[11px]">
+        <span className="text-[#525252] capitalize">{service.criticality}</span>
         {impactState ? (
           <StatusBadge
             status={impactState}
@@ -74,14 +74,14 @@ export function ServiceNode({ data, selected }) {
             className="!text-[10px] !px-1.5 !py-0"
           />
         ) : (
-          <span className="font-mono text-slate-400">node</span>
+          <span className="font-mono text-neutral-400">node</span>
         )}
       </div>
 
       <Handle
         type="source"
         position={Position.Bottom}
-        className="!w-2 !h-2 !bg-slate-400 !border-white"
+        className="!w-2 !h-2 !bg-neutral-400 !border-white"
       />
     </div>
   );

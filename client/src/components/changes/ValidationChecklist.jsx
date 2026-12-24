@@ -65,13 +65,13 @@ function CheckItem({ check, serviceName, readOnly, onSaved, onDeleteClick, onEdi
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="space-y-1 min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <h4 className="text-sm font-medium text-[#0F172A] break-words">{check.title}</h4>
+            <h4 className="text-sm font-medium text-[#111111] break-words">{check.title}</h4>
             <StatusBadge status={check.status} />
             <StatusBadge status={check.required ? 'required' : 'optional'} />
             <StatusBadge status={isGenerated ? 'generated' : 'manual'} />
           </div>
-          <p className="text-xs text-[#64748B]">
-            Service: <span className="font-medium text-slate-700">{serviceName}</span>
+          <p className="text-xs text-[#525252]">
+            Service: <span className="font-medium text-neutral-700">{serviceName}</span>
             {check.verifiedAt && (
               <>
                 {' '}
@@ -85,7 +85,7 @@ function CheckItem({ check, serviceName, readOnly, onSaved, onDeleteClick, onEdi
           <div className="flex items-center gap-1 shrink-0">
             {isGenerated ? (
               <span
-                className="inline-flex items-center gap-1 text-[11px] text-[#64748B] px-2 py-1"
+                className="inline-flex items-center gap-1 text-[11px] text-[#525252] px-2 py-1"
                 title="Generated mandatory checks cannot be edited, deleted, or marked optional."
               >
                 <Lock className="w-3 h-3" aria-hidden="true" />
@@ -97,7 +97,7 @@ function CheckItem({ check, serviceName, readOnly, onSaved, onDeleteClick, onEdi
                   type="button"
                   onClick={() => onEditCustom(check)}
                   aria-label={`Edit custom check ${check.title}`}
-                  className="p-1.5 rounded text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                  className="p-1.5 rounded text-neutral-500 hover:bg-neutral-100 hover:text-[#111111]"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
@@ -105,7 +105,7 @@ function CheckItem({ check, serviceName, readOnly, onSaved, onDeleteClick, onEdi
                   type="button"
                   onClick={() => onDeleteClick(check)}
                   aria-label={`Delete custom check ${check.title}`}
-                  className="p-1.5 rounded text-slate-500 hover:bg-red-50 hover:text-[#DC2626]"
+                  className="p-1.5 rounded text-neutral-500 hover:bg-red-50 hover:text-[#DC2626]"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -116,15 +116,15 @@ function CheckItem({ check, serviceName, readOnly, onSaved, onDeleteClick, onEdi
       </div>
 
       {check.expectedResult && (
-        <div className="rounded-md bg-slate-50 border border-[#E2E8F0] px-3 py-2 text-xs text-slate-700">
-          <span className="font-medium text-[#0F172A]">Expected: </span>
+        <div className="rounded-md bg-[#FAFAFA] border border-[#E5E5E5] px-3 py-2 text-xs text-neutral-700">
+          <span className="font-medium text-[#111111]">Expected: </span>
           {check.expectedResult}
         </div>
       )}
 
       {readOnly ? (
-        <div className="text-xs text-slate-700">
-          <span className="font-medium text-[#0F172A]">Actual result: </span>
+        <div className="text-xs text-neutral-700">
+          <span className="font-medium text-[#111111]">Actual result: </span>
           {check.actualResult || '—'}
         </div>
       ) : (
@@ -132,7 +132,7 @@ function CheckItem({ check, serviceName, readOnly, onSaved, onDeleteClick, onEdi
           <div className="lg:col-span-3">
             <label
               htmlFor={`check-status-${check._id}`}
-              className="block text-[11px] font-medium text-[#64748B] mb-1"
+              className="block text-[11px] font-medium text-[#525252] mb-1"
             >
               Status
             </label>
@@ -159,7 +159,7 @@ function CheckItem({ check, serviceName, readOnly, onSaved, onDeleteClick, onEdi
           <div className="lg:col-span-7">
             <label
               htmlFor={`check-actual-${check._id}`}
-              className="block text-[11px] font-medium text-[#64748B] mb-1"
+              className="block text-[11px] font-medium text-[#525252] mb-1"
             >
               Actual Result / Verification Note
               {(status === 'passed' || status === 'failed') && (
@@ -339,10 +339,10 @@ export function ValidationChecklist({
 
   return (
     <Card className="overflow-hidden">
-      <div className="px-5 py-4 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="px-5 py-4 border-b border-[#E5E5E5] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-[#0F172A]">Validation Checklist</h3>
-          <p className="text-xs text-[#64748B] mt-0.5">
+          <h3 className="text-sm font-semibold text-[#111111]">Validation Checklist</h3>
+          <p className="text-xs text-[#525252] mt-0.5">
             Manual verification records only — these checks are not automatically executed tests.
           </p>
         </div>
@@ -356,12 +356,12 @@ export function ValidationChecklist({
       </div>
 
       {checks.length > 0 && (
-        <div className="px-5 py-3 bg-slate-50 border-b border-[#E2E8F0] flex flex-wrap gap-2.5">
+        <div className="px-5 py-3 bg-[#FAFAFA] border-b border-[#E5E5E5] flex flex-wrap gap-2.5">
           <select
             aria-label="Filter checks by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs text-[#0F172A]"
+            className="rounded-md border border-[#E5E5E5] bg-white px-2.5 py-1.5 text-xs text-[#111111]"
           >
             <option value="">All statuses ({checks.length})</option>
             {CHECK_STATUSES.map((item) => (
@@ -375,7 +375,7 @@ export function ValidationChecklist({
             aria-label="Filter checks by service"
             value={serviceFilter}
             onChange={(e) => setServiceFilter(e.target.value)}
-            className="rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs text-[#0F172A]"
+            className="rounded-md border border-[#E5E5E5] bg-white px-2.5 py-1.5 text-xs text-[#111111]"
           >
             <option value="">All services</option>
             {checkServiceOptions.map(([id, name]) => (
@@ -388,16 +388,16 @@ export function ValidationChecklist({
       )}
 
       {checks.length === 0 ? (
-        <div className="p-6 text-sm text-[#64748B] text-center">
+        <div className="p-6 text-sm text-[#525252] text-center">
           No validation checks yet. Run Impact Analysis to generate mandatory checks for the target
           and affected services, or add a custom check for the target service.
         </div>
       ) : filteredChecks.length === 0 ? (
-        <div className="p-6 text-sm text-[#64748B] text-center">
+        <div className="p-6 text-sm text-[#525252] text-center">
           No validation checks match the selected filters.
         </div>
       ) : (
-        <div className="divide-y divide-[#E2E8F0]">
+        <div className="divide-y divide-[#E5E5E5]">
           {filteredChecks.map((check) => {
             const svcId = extractId(check.serviceId);
             const svcName = serviceById.get(svcId)?.name || svcId;
@@ -465,12 +465,12 @@ export function ValidationChecklist({
             />
           </FormField>
 
-          <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+          <label className="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer">
             <input
               type="checkbox"
               checked={form.required}
               onChange={(e) => setForm((prev) => ({ ...prev, required: e.target.checked }))}
-              className="rounded border-slate-300 text-[#4F46E5] focus:ring-[#4F46E5]"
+              className="rounded border-neutral-300 text-[#C2410C] focus:ring-[#EA580C]"
             />
             <span>Required for approval</span>
           </label>

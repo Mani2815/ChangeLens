@@ -1,18 +1,17 @@
-# ChangeLens — Production Configuration & Restricted Demo Deployment Guide
+# ChangeLens — Production Configuration & Public Demo Deployment Guide
 
 **Date:** 2026-12-24  
-**Status:** Live production deployment active on Vercel, Railway, and MongoDB Atlas. Public landing page (`/`) and synthetic read-only demo preview (`/demo`) are open; persistent workspace (`/projects`) and all non-health `/api/*` routes are protected by `DEMO_ACCESS_KEY`.
+**Status:** Public demo mode (`PUBLIC_DEMO_MODE=true`) implemented and verified locally; live deployment hosted on Vercel, Railway, and MongoDB Atlas (`changelens_demo`). Set `PUBLIC_DEMO_MODE=true` on Railway and remove `DEMO_ACCESS_KEY` only after the updated backend finishes deploying.
 
 | Target | Live URL |
 | --- | --- |
-| Frontend (Vercel) | https://change-lens-nine.vercel.app |
-| Public Read-Only Demo | https://change-lens-nine.vercel.app/demo |
-| Protected Workspace | https://change-lens-nine.vercel.app/projects |
+| Landing Page (Vercel) | https://change-lens-nine.vercel.app |
+| Live Workspace (`/demo` redirects here) | https://change-lens-nine.vercel.app/projects |
 | Backend API (Railway) | https://changelens-production-00ecb394.up.railway.app |
 | Health Probe | https://changelens-production-00ecb394.up.railway.app/api/health |
 | GitHub Repository | https://github.com/Mani2815/ChangeLens |
 
-> **Security Posture:** Do **not** deploy ChangeLens as an unrestricted public writable app. In `NODE_ENV=production`, the server enforces `DEMO_ACCESS_KEY` (minimum 16 characters), explicit HTTPS `CLIENT_ORIGIN`, and a replica-set `MONGODB_URI` — refusing to boot if any requirement is missing.
+> **Security Posture:** In `NODE_ENV=production`, ChangeLens still requires `DEMO_ACCESS_KEY` (≥16 chars) **unless** you explicitly set `PUBLIC_DEMO_MODE=true`. Only enable `PUBLIC_DEMO_MODE=true` for a dedicated, erasable fictional demo database (`changelens_demo`). CORS (`CLIENT_ORIGIN` HTTPS allowlist), replica-set transactions, Zod validation, and approval safeguards remain active in both modes.
 
 ---
 
@@ -41,7 +40,8 @@ flowchart LR
 | `PORT` | Managed by Railway | `5001` (local default) | HTTP listen port (Railway injects `PORT` automatically) |
 | `MONGODB_URI` | Yes | Connect string from the dedicated Atlas database | Dedicated demo replica-set URI (never exposed to frontend) |
 | `CLIENT_ORIGIN` | Yes | `https://<your-vercel-domain>.vercel.app` | Comma-separated explicit **HTTPS** origin allowlist (no `*`, no paths) |
-| `DEMO_ACCESS_KEY` | Yes (≥ 16 chars) | `<random-secret-string>` | Shared passkey protecting every `/api/*` route except `/api/health` |
+| `PUBLIC_DEMO_MODE` | Optional (`false` default) | `true` (public demo only) | Enables intentional passwordless demo access strictly for dedicated fictional `changelens_demo` data |
+| `DEMO_ACCESS_KEY` | When `PUBLIC_DEMO_MODE=false` | `<random-secret-string>` | Shared passkey (≥16 chars) protecting every `/api/*` route except `/api/health` in non-demo deployments |
 | `ALLOW_PRODUCTION_SEED` | One-time only | `true` (remove after seeding) | Explicit opt-in required for `npm run seed` when `NODE_ENV=production` |
 
 Generate a strong `DEMO_ACCESS_KEY` locally:
@@ -135,16 +135,12 @@ Right now, many Phase 4–8 files are uncommitted in the local checkout and no G
 
 | Check | Status | Details |
 |---|---|---|
-| Backend tests (`npm --prefix server test`) | **Passed** | 6 files, **63/63 passed** (includes `approvalIntegrity.test.js`, `DEMO_ACCESS_KEY` tests, and idempotent `seedDemoProjects` for TalentHub + ShopFlow) |
+| Backend tests (`npm --prefix server test`) | **Passed** | 6 files, **64/64 passed** (includes `PUBLIC_DEMO_MODE=true`, restricted `DEMO_ACCESS_KEY` 401 tests, `approvalIntegrity.test.js`, and idempotent `seedDemoProjects` for TalentHub + ShopFlow) |
 | Frontend tests (`npm --prefix client test`) | **Passed** | 4 files, **21/21 passed** (`App.test.jsx`: 4, `workflows.test.jsx`: 13, `demoAccess.test.jsx`: 2, `landingAndDemo.test.jsx`: 2) |
 | Lint (`npm run lint`) | **Passed** | 0 errors, 0 warnings |
 | Format (`npm run format:check`) | **Passed** | All matched files formatted |
-| Production build (`npm run build`) | **Passed** | `vite v6.4.6`, built in `1.16s` (`dist/assets/index-BQ36CH7m.js` 660.04 kB / 209.70 kB gzip) |
-| Client bundle secret scan | **Passed** | Zero `MONGODB_URI`, `DEMO_ACCESS_KEY`, or token strings in `client/dist/` |
-| Live Railway health probe | **Passed** | `GET /api/health` → `200`, `status: "healthy"`, `database: "connected"`, `accessProtected: true` |
-| Live unauthorized API check | **Passed** | `GET /api/projects` (no key & wrong key) → `401 DEMO_ACCESS_REQUIRED` |
-| Live Vercel frontend root | **Passed** | `GET https://change-lens-nine.vercel.app` → `HTTP/2 200` |
-| Redeploy & ShopFlow demo seed | **Pending push** | Push `main` to trigger Vercel/Railway redeploy; run `ALLOW_PRODUCTION_SEED=true npm --prefix server run seed` against the dedicated demo database |
+| Production build (`npm run build`) | **Passed** | `vite v6.4.6`, built in `1.12s` (`dist/assets/index-CsvfTQfS.js` 643.65 kB / 206.60 kB gzip) |
+| Public demo mode switch on Railway | **Pending Railway env update** | Push `main` so Railway deploys `PUBLIC_DEMO_MODE=true` support, then set `PUBLIC_DEMO_MODE=true` and remove `DEMO_ACCESS_KEY` in Railway Variables |
 
 ---
 

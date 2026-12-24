@@ -28,7 +28,7 @@ export function ReadinessPanel({
       ? 'bg-[#16A34A]'
       : readiness.failedRequired > 0 || readiness.analysisStale
         ? 'bg-[#DC2626]'
-        : 'bg-[#4F46E5]';
+        : 'bg-[#EA580C]';
 
   const gateRows = [
     { key: 'impactAnalysisExists', label: 'Impact analysis completed' },
@@ -51,13 +51,13 @@ export function ReadinessPanel({
 
   return (
     <Card className="overflow-hidden">
-      <div className="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between gap-2">
+      <div className="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <ShieldCheck
-            className={`w-4 h-4 ${isApproved || readiness.readyForApproval ? 'text-[#16A34A]' : 'text-slate-500'}`}
+            className={`w-4 h-4 ${isApproved || readiness.readyForApproval ? 'text-[#16A34A]' : 'text-neutral-500'}`}
             aria-hidden="true"
           />
-          <h3 className="text-sm font-semibold text-[#0F172A]">Release Readiness</h3>
+          <h3 className="text-sm font-semibold text-[#111111]">Release Readiness</h3>
         </div>
         <StatusBadge
           status={isApproved ? 'approved' : readiness.readyForApproval ? 'passed' : 'failed'}
@@ -69,10 +69,10 @@ export function ReadinessPanel({
         {/* Percentage + Progress Bar */}
         <div className="space-y-2">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-3xl font-semibold tabular-nums text-[#0F172A]">
+            <span className="text-3xl font-semibold tabular-nums text-[#111111]">
               {readiness.percentage}%
             </span>
-            <span className="text-xs font-mono text-[#64748B]">
+            <span className="text-xs font-mono text-[#525252]">
               {readiness.passedRequired} / {readiness.totalRequired} required passed
             </span>
           </div>
@@ -82,14 +82,14 @@ export function ReadinessPanel({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label="Required validation checks completion percentage"
-            className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden"
+            className="h-2.5 w-full rounded-full bg-neutral-100 overflow-hidden"
           >
             <div
               className={`h-full rounded-full transition-all ${barColor}`}
               style={{ width: `${readiness.percentage}%` }}
             />
           </div>
-          <p className="text-[11px] text-[#64748B]">
+          <p className="text-[11px] text-[#525252]">
             Formula: Required checks passed / Total required checks × 100
           </p>
         </div>
@@ -114,9 +114,9 @@ export function ReadinessPanel({
               {readiness.failedRequired}
             </dd>
           </div>
-          <div className="p-2.5 rounded-md bg-slate-50 border border-[#E2E8F0]">
-            <dt className="text-[11px] text-[#64748B]">Optional</dt>
-            <dd className="text-base font-semibold font-mono text-slate-700">
+          <div className="p-2.5 rounded-md bg-[#FAFAFA] border border-[#E5E5E5]">
+            <dt className="text-[11px] text-[#525252]">Optional</dt>
+            <dd className="text-base font-semibold font-mono text-neutral-700">
               {readiness.optionalChecks}
             </dd>
           </div>
@@ -139,10 +139,10 @@ export function ReadinessPanel({
 
         {/* 6 Backend Gates */}
         <div className="space-y-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-[#525252]">
             Approval Gates (Server-Evaluated)
           </h4>
-          <ul className="divide-y divide-[#E2E8F0] border border-[#E2E8F0] rounded-md">
+          <ul className="divide-y divide-[#E5E5E5] border border-[#E5E5E5] rounded-md">
             {gateRows.map((gate) => {
               const passed = Boolean(readiness.gates?.[gate.key]);
               return (
@@ -152,7 +152,7 @@ export function ReadinessPanel({
                   ) : (
                     <XCircle className="w-3.5 h-3.5 text-[#DC2626] shrink-0" />
                   )}
-                  <span className={passed ? 'text-slate-700' : 'text-[#0F172A] font-medium'}>
+                  <span className={passed ? 'text-neutral-700' : 'text-[#111111] font-medium'}>
                     {gate.label}
                   </span>
                 </li>
@@ -205,7 +205,7 @@ export function ReadinessPanel({
             >
               Approve Change
             </Button>
-            <p className="text-[11px] text-[#64748B] text-center">
+            <p className="text-[11px] text-[#525252] text-center">
               Approval marks validation complete — it does not deploy code to production.
             </p>
           </div>

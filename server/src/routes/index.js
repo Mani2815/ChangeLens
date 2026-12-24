@@ -6,15 +6,22 @@ import serviceRoutes from './service.routes.js';
 import dependencyRoutes from './dependency.routes.js';
 import changeRequestRoutes from './changeRequest.routes.js';
 
-export function createApiRouter({ environment = 'development', demoAccessKey = '' } = {}) {
+export function createApiRouter({
+  environment = 'development',
+  demoAccessKey = '',
+  publicDemoMode = false,
+} = {}) {
   const router = Router();
-  const accessProtected = Boolean(typeof demoAccessKey === 'string' && demoAccessKey.trim());
+  const effectiveAccessKey = publicDemoMode ? '' : demoAccessKey;
+  const accessProtected = Boolean(
+    typeof effectiveAccessKey === 'string' && effectiveAccessKey.trim()
+  );
 
   // Health check stays unauthenticated for container liveness/readiness probes.
-  router.use('/health', createHealthRouter({ environment, accessProtected }));
+  router.use('/health', createHealthRouter({ environment, accessProtected, publicDemoMode }));
 
-  // Protect all data-bearing and writable API routes when DEMO_ACCESS_KEY is configured.
-  router.use(createDemoAccessMiddleware({ demoAccessKey }));
+  // Protect data-bearing and writable routes when not in explicit public demo mode and a key is set.
+  router.use(createDemoAccessMiddleware({ demoAccessKey: effectiveAccessKey }));
   router.use('/projects', projectRoutes);
   router.use('/services', serviceRoutes);
   router.use('/dependencies', dependencyRoutes);

@@ -5,16 +5,16 @@ const ToastContext = createContext(null);
 
 const TONE_STYLES = {
   success: {
-    container: 'border-green-200 bg-white text-slate-900',
+    container: 'border-green-200 bg-white text-[#111111]',
     icon: <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" />,
   },
   error: {
-    container: 'border-red-200 bg-white text-slate-900',
+    container: 'border-red-200 bg-white text-[#111111]',
     icon: <AlertCircle className="w-4 h-4 text-[#DC2626] shrink-0" />,
   },
   info: {
-    container: 'border-indigo-200 bg-white text-slate-900',
-    icon: <Info className="w-4 h-4 text-[#4F46E5] shrink-0" />,
+    container: 'border-orange-200 bg-white text-[#111111]',
+    icon: <Info className="w-4 h-4 text-[#C2410C] shrink-0" />,
   },
 };
 
@@ -72,7 +72,7 @@ export function ToastProvider({ children }) {
                 type="button"
                 onClick={() => dismissToast(toast.id)}
                 aria-label="Dismiss notification"
-                className="text-slate-400 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded"
+                className="text-neutral-400 hover:text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] rounded"
               >
                 <X className="w-4 h-4" />
               </button>

@@ -71,7 +71,7 @@ export function DependencyGraph({
         selectedServiceId &&
         (source === selectedServiceId || target === selectedServiceId)
       ) {
-        stroke = '#4F46E5';
+        stroke = '#EA580C';
         strokeWidth = 2.25;
       }
 
@@ -118,7 +118,7 @@ export function DependencyGraph({
 
   return (
     <div
-      className={`${heightClass} w-full rounded-lg border border-[#E2E8F0] bg-white overflow-hidden`}
+      className={`${heightClass} w-full rounded-lg border border-[#E5E5E5] bg-white overflow-hidden`}
     >
       <ReactFlow
         nodes={nodes}
@@ -134,12 +134,12 @@ export function DependencyGraph({
         maxZoom={1.75}
         nodesConnectable={false}
       >
-        <Background color="#E2E8F0" gap={20} size={1} />
+        <Background color="#E5E5E5" gap={20} size={1} />
         <Controls showInteractive={false} />
         <MiniMap
           nodeColor={(node) => {
             const state = node.data?.impactState;
-            if (state === 'target') return '#4F46E5';
+            if (state === 'target') return '#EA580C';
             if (state === 'direct') return '#D97706';
             if (state === 'indirect') return '#DC2626';
             return '#94A3B8';

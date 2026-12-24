@@ -138,6 +138,48 @@ describe('Health API and Express middleware', () => {
 
     const defaulted = parseEnv({ NODE_ENV: 'development' });
     expect(defaulted.PORT).toBe(5001);
+    expect(defaulted.PUBLIC_DEMO_MODE).toBe(false);
+
+    // Explicit PUBLIC_DEMO_MODE=true permits passwordless production demo deployments.
+    const publicDemoEnv = parseEnv({
+      NODE_ENV: 'production',
+      MONGODB_URI: 'mongodb://localhost/changelens_demo',
+      CLIENT_ORIGIN: 'https://demo.example.com',
+      PUBLIC_DEMO_MODE: 'true',
+      DEMO_ACCESS_KEY: '',
+    });
+    expect(publicDemoEnv.PUBLIC_DEMO_MODE).toBe(true);
+    expect(publicDemoEnv.DEMO_ACCESS_KEY).toBe('');
+
+    // Explicit false or omitted PUBLIC_DEMO_MODE still requires DEMO_ACCESS_KEY in production.
+    expect(() =>
+      parseEnv({
+        NODE_ENV: 'production',
+        MONGODB_URI: 'mongodb://localhost/changelens_demo',
+        CLIENT_ORIGIN: 'https://demo.example.com',
+        PUBLIC_DEMO_MODE: 'false',
+        DEMO_ACCESS_KEY: '',
+      })
+    ).toThrow(/DEMO_ACCESS_KEY/);
+  });
+
+  it('allows passwordless workspace access when PUBLIC_DEMO_MODE=true even if a key string is supplied', async () => {
+    vi.spyOn(dbModule, 'getDatabaseStatus').mockReturnValue('connected');
+    const app = createApp({
+      environment: 'production',
+      allowedOrigins: ['https://demo.example.com'],
+      publicDemoMode: true,
+      demoAccessKey: 'ignored-in-public-demo-mode',
+    });
+
+    const healthRes = await request(app).get('/api/health');
+    expect(healthRes.status).toBe(200);
+    expect(healthRes.body.data.publicDemoMode).toBe(true);
+    expect(healthRes.body.data.accessProtected).toBe(false);
+
+    // Middleware lets requests pass through to the route handler instead of returning 401.
+    const missingRouteRes = await request(app).get('/api/does-not-exist');
+    expect(missingRouteRes.status).toBe(404);
   });
 
   it('blocks direct API requests when DEMO_ACCESS_KEY is configured and keeps /api/health accessible', async () => {

@@ -209,7 +209,7 @@ export function ServiceCatalogPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="relative">
             <Search
-              className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+              className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -291,7 +291,7 @@ export function ServiceCatalogPage() {
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-slate-50 border-b border-[#E2E8F0] text-xs font-medium text-[#64748B] uppercase tracking-wider">
+              <thead className="bg-[#FAFAFA] border-b border-[#E5E5E5] text-xs font-medium text-[#525252] uppercase tracking-wider">
                 <tr>
                   <th className="px-4 py-3">Service Name</th>
                   <th className="px-4 py-3">Type</th>
@@ -301,27 +301,27 @@ export function ServiceCatalogPage() {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
+              <tbody className="divide-y divide-[#E5E5E5]">
                 {services.map((service) => (
-                  <tr key={service._id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3 font-medium text-[#0F172A] whitespace-nowrap">
+                  <tr key={service._id} className="hover:bg-neutral-50">
+                    <td className="px-4 py-3 font-medium text-[#111111] whitespace-nowrap">
                       <div className="flex items-center gap-2">
-                        <span className="p-1.5 rounded bg-slate-100 text-slate-600">
+                        <span className="p-1.5 rounded bg-neutral-100 text-neutral-600">
                           <ServiceTypeIcon type={service.type} className="w-3.5 h-3.5" />
                         </span>
                         <span>{service.name}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-slate-700 whitespace-nowrap">
+                    <td className="px-4 py-3 text-neutral-700 whitespace-nowrap">
                       {SERVICE_TYPE_LABELS[service.type] || service.type}
                     </td>
                     <td className="px-4 py-3">
                       <CriticalityBadge level={service.criticality} />
                     </td>
-                    <td className="px-4 py-3 text-xs text-[#64748B] max-w-xs">
+                    <td className="px-4 py-3 text-xs text-[#525252] max-w-xs">
                       <p className="line-clamp-2 break-words">{service.description || '—'}</p>
                     </td>
-                    <td className="px-4 py-3 text-xs text-[#64748B] whitespace-nowrap">
+                    <td className="px-4 py-3 text-xs text-[#525252] whitespace-nowrap">
                       {formatDate(service.updatedAt)}
                     </td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">
@@ -330,7 +330,7 @@ export function ServiceCatalogPage() {
                           type="button"
                           onClick={() => openDetails(service)}
                           aria-label={`View ${service.name} details`}
-                          className="p-1.5 rounded text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                          className="p-1.5 rounded text-neutral-500 hover:bg-neutral-100 hover:text-[#111111]"
                         >
                           <Eye className="w-3.5 h-3.5" />
                         </button>
@@ -338,7 +338,7 @@ export function ServiceCatalogPage() {
                           type="button"
                           onClick={() => openEdit(service)}
                           aria-label={`Edit ${service.name}`}
-                          className="p-1.5 rounded text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                          className="p-1.5 rounded text-neutral-500 hover:bg-neutral-100 hover:text-[#111111]"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
@@ -349,7 +349,7 @@ export function ServiceCatalogPage() {
                             setDeleteTarget(service);
                           }}
                           aria-label={`Delete ${service.name}`}
-                          className="p-1.5 rounded text-slate-500 hover:bg-red-50 hover:text-[#DC2626]"
+                          className="p-1.5 rounded text-neutral-500 hover:bg-red-50 hover:text-[#DC2626]"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -460,31 +460,31 @@ export function ServiceCatalogPage() {
           detailModal.service && (
             <div className="space-y-4 text-sm">
               <div className="flex flex-wrap gap-2 items-center">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#E2E8F0] bg-slate-50 text-xs text-slate-700">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#E5E5E5] bg-[#FAFAFA] text-xs text-neutral-700">
                   <ServiceTypeIcon type={detailModal.service.type} className="w-3.5 h-3.5" />
                   {SERVICE_TYPE_LABELS[detailModal.service.type] || detailModal.service.type}
                 </span>
                 <CriticalityBadge level={detailModal.service.criticality} />
               </div>
-              <p className="text-slate-600 leading-relaxed">
+              <p className="text-neutral-600 leading-relaxed">
                 {detailModal.service.description || 'No description provided.'}
               </p>
               {detailModal.service.counts && (
-                <dl className="grid grid-cols-3 gap-3 pt-2 border-t border-[#E2E8F0]">
-                  <div className="p-2.5 rounded-md bg-slate-50 border border-[#E2E8F0]">
-                    <dt className="text-[11px] text-[#64748B]">Depends On</dt>
+                <dl className="grid grid-cols-3 gap-3 pt-2 border-t border-[#E5E5E5]">
+                  <div className="p-2.5 rounded-md bg-[#FAFAFA] border border-[#E5E5E5]">
+                    <dt className="text-[11px] text-[#525252]">Depends On</dt>
                     <dd className="text-base font-semibold font-mono">
                       {detailModal.service.counts.dependsOn}
                     </dd>
                   </div>
-                  <div className="p-2.5 rounded-md bg-slate-50 border border-[#E2E8F0]">
-                    <dt className="text-[11px] text-[#64748B]">Dependents</dt>
+                  <div className="p-2.5 rounded-md bg-[#FAFAFA] border border-[#E5E5E5]">
+                    <dt className="text-[11px] text-[#525252]">Dependents</dt>
                     <dd className="text-base font-semibold font-mono">
                       {detailModal.service.counts.dependents}
                     </dd>
                   </div>
-                  <div className="p-2.5 rounded-md bg-slate-50 border border-[#E2E8F0]">
-                    <dt className="text-[11px] text-[#64748B]">Changes</dt>
+                  <div className="p-2.5 rounded-md bg-[#FAFAFA] border border-[#E5E5E5]">
+                    <dt className="text-[11px] text-[#525252]">Changes</dt>
                     <dd className="text-base font-semibold font-mono">
                       {detailModal.service.counts.changeRequests}
                     </dd>

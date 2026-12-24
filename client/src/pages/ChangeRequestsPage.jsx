@@ -299,7 +299,7 @@ export function ChangeRequestsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="relative">
             <Search
-              className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+              className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -400,7 +400,7 @@ export function ChangeRequestsPage() {
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-slate-50 border-b border-[#E2E8F0] text-xs font-medium text-[#64748B] uppercase tracking-wider">
+              <thead className="bg-[#FAFAFA] border-b border-[#E5E5E5] text-xs font-medium text-[#525252] uppercase tracking-wider">
                 <tr>
                   <th className="px-4 py-3">Change Title</th>
                   <th className="px-4 py-3">Target Service</th>
@@ -412,24 +412,24 @@ export function ChangeRequestsPage() {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
+              <tbody className="divide-y divide-[#E5E5E5]">
                 {changes.map((cr) => {
                   const readiness = readinessMap[cr._id];
                   const isDraft = cr.status === 'draft';
                   return (
-                    <tr key={cr._id} className="hover:bg-slate-50/70">
+                    <tr key={cr._id} className="hover:bg-neutral-50">
                       <td className="px-4 py-3 min-w-[210px]">
                         <Link
                           to={`/projects/${projectId}/changes/${cr._id}`}
-                          className="font-semibold text-[#0F172A] hover:text-[#4F46E5]"
+                          className="font-semibold text-[#111111] hover:text-[#C2410C]"
                         >
                           {cr.title}
                         </Link>
                       </td>
-                      <td className="px-4 py-3 text-slate-700 whitespace-nowrap">
+                      <td className="px-4 py-3 text-neutral-700 whitespace-nowrap">
                         {cr.targetServiceId?.name || '—'}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-700 whitespace-nowrap">
+                      <td className="px-4 py-3 text-xs text-neutral-700 whitespace-nowrap">
                         {CHANGE_TYPE_LABELS[cr.changeType] || cr.changeType}
                       </td>
                       <td className="px-4 py-3">
@@ -446,34 +446,34 @@ export function ChangeRequestsPage() {
                       <td className="px-4 py-3 whitespace-nowrap">
                         {readiness ? (
                           <div className="flex items-center gap-2">
-                            <div className="w-16 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                            <div className="w-16 h-1.5 rounded-full bg-neutral-100 overflow-hidden">
                               <div
                                 className={`h-full rounded-full ${
                                   readiness.percentage === 100 && readiness.totalRequired > 0
                                     ? 'bg-[#16A34A]'
                                     : readiness.failedRequired > 0
                                       ? 'bg-[#DC2626]'
-                                      : 'bg-[#4F46E5]'
+                                      : 'bg-[#EA580C]'
                                 }`}
                                 style={{ width: `${readiness.percentage}%` }}
                               />
                             </div>
-                            <span className="text-xs font-mono text-slate-700">
+                            <span className="text-xs font-mono text-neutral-700">
                               {readiness.percentage}%
                             </span>
                           </div>
                         ) : (
-                          <span className="text-xs text-[#64748B]">—</span>
+                          <span className="text-xs text-[#525252]">—</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#64748B] whitespace-nowrap">
+                      <td className="px-4 py-3 text-xs text-[#525252] whitespace-nowrap">
                         {formatDate(cr.updatedAt)}
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1">
                           <Link
                             to={`/projects/${projectId}/changes/${cr._id}`}
-                            className="px-2.5 py-1.5 rounded text-xs font-medium text-[#4F46E5] hover:bg-indigo-50"
+                            className="px-2.5 py-1.5 rounded text-xs font-medium text-[#C2410C] hover:bg-orange-50"
                           >
                             Open
                           </Link>
@@ -483,7 +483,7 @@ export function ChangeRequestsPage() {
                                 type="button"
                                 onClick={() => openEditModal(cr)}
                                 aria-label={`Edit ${cr.title}`}
-                                className="p-1.5 rounded text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                                className="p-1.5 rounded text-neutral-500 hover:bg-neutral-100 hover:text-[#111111]"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
                               </button>
@@ -494,7 +494,7 @@ export function ChangeRequestsPage() {
                                   setDeleteTarget(cr);
                                 }}
                                 aria-label={`Delete ${cr.title}`}
-                                className="p-1.5 rounded text-slate-500 hover:bg-red-50 hover:text-[#DC2626]"
+                                className="p-1.5 rounded text-neutral-500 hover:bg-red-50 hover:text-[#DC2626]"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>

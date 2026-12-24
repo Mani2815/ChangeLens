@@ -1,10 +1,9 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ProjectProvider } from './context/ProjectContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
 import { DemoAccessGate } from './components/auth/DemoAccessGate.jsx';
 import { AppShell } from './layouts/AppShell.jsx';
 import { LandingPage } from './pages/LandingPage.jsx';
-import { DemoPreviewPage } from './pages/DemoPreviewPage.jsx';
 import { ProjectsPage } from './pages/ProjectsPage.jsx';
 import { ProjectOverviewPage } from './pages/ProjectOverviewPage.jsx';
 import { ServiceCatalogPage } from './pages/ServiceCatalogPage.jsx';
@@ -13,7 +12,7 @@ import { ChangeRequestsPage } from './pages/ChangeRequestsPage.jsx';
 import { ChangeRequestDetailsPage } from './pages/ChangeRequestDetailsPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 
-function ProtectedWorkspaceLayout() {
+function WorkspaceLayout() {
   return (
     <DemoAccessGate>
       <ProjectProvider>
@@ -29,8 +28,8 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route index element={<LandingPage />} />
-          <Route path="demo" element={<DemoPreviewPage />} />
-          <Route element={<ProtectedWorkspaceLayout />}>
+          <Route path="demo" element={<Navigate to="/projects" replace />} />
+          <Route element={<WorkspaceLayout />}>
             <Route path="projects" element={<ProjectsPage />} />
             <Route path="projects/:projectId/overview" element={<ProjectOverviewPage />} />
             <Route path="projects/:projectId/services" element={<ServiceCatalogPage />} />
@@ -44,7 +43,7 @@ export function App() {
           <Route
             path="*"
             element={
-              <div className="min-h-screen bg-[#F8FAFC] px-4">
+              <div className="min-h-screen bg-[#FAFAFA] px-4">
                 <NotFoundPage />
               </div>
             }

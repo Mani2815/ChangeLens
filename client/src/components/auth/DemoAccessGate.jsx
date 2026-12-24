@@ -15,6 +15,7 @@ import { Button, Card, FormField, LoadingState, inputClassName } from '../ui/ind
 
 const DemoAccessContext = createContext({
   accessProtected: false,
+  publicDemoMode: false,
   initialHealth: null,
   lockDemo: () => {},
 });
@@ -33,6 +34,7 @@ export function useDemoAccess() {
 export function DemoAccessGate({ children }) {
   const [status, setStatus] = useState('checking'); // checking | open | locked
   const [accessProtected, setAccessProtected] = useState(false);
+  const [publicDemoMode, setPublicDemoMode] = useState(false);
   const [initialHealth, setInitialHealth] = useState(null);
   const [keyInput, setKeyInput] = useState('');
   const [showKey, setShowKey] = useState(false);
@@ -55,7 +57,9 @@ export function DemoAccessGate({ children }) {
     async function checkGate() {
       try {
         const health = await fetchHealthStatus(controller.signal);
-        const isProtected = Boolean(health?.data?.accessProtected);
+        const isPublicDemo = Boolean(health?.data?.publicDemoMode);
+        const isProtected = !isPublicDemo && Boolean(health?.data?.accessProtected);
+        setPublicDemoMode(isPublicDemo);
         setAccessProtected(isProtected);
         setInitialHealth({ status: 'ok', db: health?.data?.database || 'unknown' });
 
@@ -156,13 +160,13 @@ export function DemoAccessGate({ children }) {
   };
 
   const value = useMemo(
-    () => ({ accessProtected, initialHealth, lockDemo }),
-    [accessProtected, initialHealth, lockDemo]
+    () => ({ accessProtected, publicDemoMode, initialHealth, lockDemo }),
+    [accessProtected, publicDemoMode, initialHealth, lockDemo]
   );
 
   if (status === 'checking') {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center p-4">
         <LoadingState label="Checking workspace access..." />
       </div>
     );
@@ -170,29 +174,26 @@ export function DemoAccessGate({ children }) {
 
   if (status === 'locked') {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-[#FAFAFA] flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-md space-y-4">
           <div className="flex items-center justify-between text-xs">
             <Link
               to="/"
-              className="inline-flex items-center gap-1 text-slate-600 hover:text-[#0F172A] transition-colors"
+              className="inline-flex items-center gap-1 text-neutral-600 hover:text-[#111111] transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               Back to home
-            </Link>
-            <Link to="/demo" className="font-medium text-[#4F46E5] hover:underline">
-              Explore read-only demo
             </Link>
           </div>
 
           <Card className="w-full p-6 space-y-5 shadow-sm">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-md bg-[#4F46E5] text-white flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-md bg-[#EA580C] text-white flex items-center justify-center shrink-0">
                 <Lock className="w-4 h-4" aria-hidden="true" />
               </div>
               <div>
-                <h1 className="text-base font-semibold text-[#0F172A]">ChangeLens Demo Access</h1>
-                <p className="text-xs text-[#64748B]">
+                <h1 className="text-base font-semibold text-[#111111]">ChangeLens Demo Access</h1>
+                <p className="text-xs text-[#525252]">
                   This demo workspace is restricted to authorized reviewers.
                 </p>
               </div>
@@ -228,7 +229,7 @@ export function DemoAccessGate({ children }) {
                       onClick={() => setShowKey((prev) => !prev)}
                       aria-label={showKey ? 'Hide access key' : 'Show access key'}
                       title={showKey ? 'Hide access key' : 'Show access key'}
-                      className="p-1.5 rounded text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+                      className="p-1.5 rounded text-neutral-500 hover:bg-neutral-100 hover:text-[#111111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C]"
                     >
                       {showKey ? (
                         <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
@@ -257,7 +258,7 @@ export function DemoAccessGate({ children }) {
               </div>
             </form>
 
-            <p className="text-[11px] text-[#64748B] leading-relaxed">
+            <p className="text-[11px] text-[#525252] leading-relaxed">
               Synthetic demo data only. Access is enforced server-side on every protected API route;
               keys are held only in browser session storage for this tab.
             </p>

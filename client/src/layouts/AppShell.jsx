@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
-  Eye,
   FolderKanban,
   GitBranch,
   GitPullRequest,
@@ -43,12 +42,12 @@ function HealthPill() {
   }, [initialHealth, checkHealth]);
 
   const baseBtn =
-    'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]';
+    'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C]';
 
   if (state.status === 'loading') {
     return (
-      <span className={`${baseBtn} border-[#E2E8F0] bg-slate-50 text-[#64748B]`}>
-        <span className="w-1.5 h-1.5 rounded-full bg-slate-400" aria-hidden="true" />
+      <span className={`${baseBtn} border-[#E5E5E5] bg-[#FAFAFA] text-[#525252]`}>
+        <span className="w-1.5 h-1.5 rounded-full bg-neutral-400" aria-hidden="true" />
         Checking API
       </span>
     );
@@ -103,7 +102,7 @@ export function AppShell() {
   const navigate = useNavigate();
   const location = useLocation();
   const { projects, activeProjectId, setActiveProjectId } = useProjects();
-  const { accessProtected, lockDemo } = useDemoAccess();
+  const { accessProtected, publicDemoMode, lockDemo } = useDemoAccess();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const selectedProjectId = projectId || activeProjectId;
@@ -135,23 +134,23 @@ export function AppShell() {
   };
 
   const navLinkClass = ({ isActive }) =>
-    `flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] ${
+    `flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] ${
       isActive
-        ? 'bg-indigo-50 text-[#4F46E5]'
-        : 'text-slate-600 hover:bg-slate-100 hover:text-[#0F172A]'
+        ? 'bg-orange-50 text-[#C2410C]'
+        : 'text-neutral-600 hover:bg-neutral-100 hover:text-[#111111]'
     }`;
 
   const sidebarContent = (
     <div className="flex flex-col h-full">
-      <div className="h-14 px-4 flex items-center justify-between border-b border-[#E2E8F0]">
+      <div className="h-14 px-4 flex items-center justify-between border-b border-[#E5E5E5]">
         <Link to="/" className="flex items-center gap-2.5 min-w-0">
           <div
             aria-hidden="true"
-            className="w-7 h-7 rounded-md bg-[#4F46E5] text-white text-xs font-semibold flex items-center justify-center shrink-0"
+            className="w-7 h-7 rounded bg-[#111111] text-white text-xs font-semibold flex items-center justify-center shrink-0"
           >
             CL
           </div>
-          <span className="text-sm font-semibold tracking-tight text-[#0F172A] truncate">
+          <span className="text-sm font-semibold tracking-tight text-[#111111] truncate">
             ChangeLens
           </span>
         </Link>
@@ -159,16 +158,16 @@ export function AppShell() {
           type="button"
           onClick={() => setMobileMenuOpen(false)}
           aria-label="Close navigation menu"
-          className="md:hidden p-1 rounded text-slate-500 hover:bg-slate-100"
+          className="md:hidden p-1 rounded text-neutral-500 hover:bg-neutral-100"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="p-3 border-b border-[#E2E8F0]">
+      <div className="p-3 border-b border-[#E5E5E5]">
         <label
           htmlFor="sidebar-project-selector"
-          className="block px-1 mb-1 text-[11px] font-medium uppercase tracking-wider text-slate-400"
+          className="block px-1 mb-1 text-[11px] font-medium uppercase tracking-wider text-neutral-400"
         >
           Project
         </label>
@@ -176,7 +175,7 @@ export function AppShell() {
           id="sidebar-project-selector"
           value={selectedProjectId || ''}
           onChange={handleProjectChange}
-          className="w-full rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
+          className="w-full rounded-md border border-[#E5E5E5] bg-white px-2.5 py-1.5 text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
         >
           <option value="">All Projects</option>
           {projects.map((proj) => (
@@ -189,24 +188,18 @@ export function AppShell() {
 
       <nav aria-label="Primary navigation" className="p-3 space-y-5 flex-1 overflow-y-auto">
         <div>
-          <p className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
+          <p className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-neutral-400">
             Workspace
           </p>
-          <div className="space-y-0.5">
-            <NavLink to="/projects" end className={navLinkClass}>
-              <FolderKanban className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Projects</span>
-            </NavLink>
-            <NavLink to="/demo" className={navLinkClass}>
-              <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Demo Preview</span>
-            </NavLink>
-          </div>
+          <NavLink to="/projects" end className={navLinkClass}>
+            <FolderKanban className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Projects</span>
+          </NavLink>
         </div>
 
         {selectedProjectId && (
           <div>
-            <p className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400 truncate">
+            <p className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-neutral-400 truncate">
               {activeProject ? activeProject.name : 'Active Project'}
             </p>
             <div className="space-y-0.5">
@@ -231,15 +224,19 @@ export function AppShell() {
         )}
       </nav>
 
-      <div className="px-4 py-3 border-t border-[#E2E8F0] flex items-center justify-between gap-2 text-[11px] text-[#64748B]">
+      <div className="px-4 py-3 border-t border-[#E5E5E5] flex items-center justify-between gap-2 text-[11px] text-[#525252]">
         <span className="truncate">
-          {accessProtected ? 'Restricted demo' : 'Single-workspace prototype'}
+          {accessProtected
+            ? 'Restricted demo'
+            : publicDemoMode
+              ? 'Public demo workspace'
+              : 'ChangeLens workspace'}
         </span>
         {accessProtected && (
           <button
             type="button"
             onClick={lockDemo}
-            className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-[#4F46E5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] rounded px-1 py-0.5 shrink-0"
+            className="inline-flex items-center gap-1 text-xs font-medium text-neutral-600 hover:text-[#C2410C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] rounded px-1 py-0.5 shrink-0"
           >
             <Lock className="w-3 h-3" aria-hidden="true" />
             Lock
@@ -250,9 +247,9 @@ export function AppShell() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex">
+    <div className="min-h-screen bg-[#FAFAFA] text-[#111111] flex">
       {/* Desktop sidebar */}
-      <aside className="hidden md:block w-60 shrink-0 bg-white border-r border-[#E2E8F0] sticky top-0 h-screen">
+      <aside className="hidden md:block w-60 shrink-0 bg-white border-r border-[#E5E5E5] sticky top-0 h-screen">
         {sidebarContent}
       </aside>
 
@@ -260,33 +257,33 @@ export function AppShell() {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-40 md:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-900/40"
+            className="fixed inset-0 bg-black/40"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-50 w-64 max-w-[85vw] bg-white border-r border-[#E2E8F0] h-full shadow-lg">
+          <aside className="relative z-50 w-64 max-w-[85vw] bg-white border-r border-[#E5E5E5] h-full shadow-lg">
             {sidebarContent}
           </aside>
         </div>
       )}
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-14 px-4 sm:px-6 bg-white border-b border-[#E2E8F0] flex items-center justify-between gap-3 sticky top-0 z-20">
+        <header className="h-14 px-4 sm:px-6 bg-white border-b border-[#E5E5E5] flex items-center justify-between gap-3 sticky top-0 z-20">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="md:hidden p-1.5 rounded-md text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+              className="md:hidden p-1.5 rounded-md text-neutral-600 hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C]"
             >
               <Menu className="w-4 h-4" />
             </button>
             <div className="flex items-center gap-2 text-sm min-w-0">
-              <span className="font-medium text-[#0F172A] truncate">
+              <span className="font-medium text-[#111111] truncate">
                 {activeProject ? activeProject.name : 'Projects'}
               </span>
               {activeProject && (
-                <span className="hidden sm:inline text-xs font-mono text-[#64748B]">
+                <span className="hidden sm:inline text-xs font-mono text-[#525252]">
                   rev {activeProject.graphRevision}
                 </span>
               )}

@@ -10,6 +10,7 @@ export function createApp({
   allowedOrigins = ['http://localhost:5173'],
   environment = process.env.NODE_ENV || 'development',
   demoAccessKey = '',
+  publicDemoMode = false,
   configureTestRoutes,
 } = {}) {
   const app = express();
@@ -34,7 +35,7 @@ export function createApp({
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: false, limit: '1mb' }));
 
-  app.use('/api', createApiRouter({ environment, demoAccessKey }));
+  app.use('/api', createApiRouter({ environment, demoAccessKey, publicDemoMode }));
 
   if (typeof configureTestRoutes === 'function') {
     configureTestRoutes(app);

@@ -110,12 +110,8 @@ describe('Restricted demo access gate', () => {
       expect(screen.getByText('ChangeLens Demo Access')).toBeInTheDocument();
     });
 
-    // Links to public landing and read-only demo are present
+    // Link back to public landing is present (no separate /demo read-only page)
     expect(screen.getByRole('link', { name: /back to home/i })).toHaveAttribute('href', '/');
-    expect(screen.getByRole('link', { name: /explore read-only demo/i })).toHaveAttribute(
-      'href',
-      '/demo'
-    );
 
     const input = screen.getByLabelText(/access key/i, { selector: 'input' });
     expect(input).toHaveAttribute('type', 'password');

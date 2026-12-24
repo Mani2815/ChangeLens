@@ -199,7 +199,7 @@ export function ProjectsPage() {
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-slate-50 border-b border-[#E2E8F0] text-xs font-medium text-[#64748B] uppercase tracking-wider">
+              <thead className="bg-[#FAFAFA] border-b border-[#E5E5E5] text-xs font-medium text-[#525252] uppercase tracking-wider">
                 <tr>
                   <th className="px-4 py-3">Project</th>
                   <th className="px-4 py-3">Status</th>
@@ -209,21 +209,21 @@ export function ProjectsPage() {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
+              <tbody className="divide-y divide-[#E5E5E5]">
                 {projects.map((project) => {
                   const counts = countsByProject[project._id];
                   return (
-                    <tr key={project._id} className="hover:bg-slate-50/70">
+                    <tr key={project._id} className="hover:bg-neutral-50">
                       <td className="px-4 py-3 min-w-[220px]">
                         <Link
                           to={`/projects/${project._id}/overview`}
                           onClick={() => setActiveProjectId(project._id)}
-                          className="font-semibold text-[#0F172A] hover:text-[#4F46E5] transition-colors"
+                          className="font-semibold text-[#111111] hover:text-[#C2410C] transition-colors"
                         >
                           {project.name}
                         </Link>
                         {project.description && (
-                          <p className="mt-0.5 text-xs text-[#64748B] line-clamp-1">
+                          <p className="mt-0.5 text-xs text-[#525252] line-clamp-1">
                             {project.description}
                           </p>
                         )}
@@ -231,13 +231,13 @@ export function ProjectsPage() {
                       <td className="px-4 py-3">
                         <StatusBadge status={project.status} />
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-xs text-slate-700">
+                      <td className="px-4 py-3 text-right font-mono text-xs text-neutral-700">
                         {counts ? counts.services : '—'}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-xs text-slate-700">
+                      <td className="px-4 py-3 text-right font-mono text-xs text-neutral-700">
                         {counts ? counts.changeRequests : '—'}
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#64748B] whitespace-nowrap">
+                      <td className="px-4 py-3 text-xs text-[#525252] whitespace-nowrap">
                         {formatDate(project.updatedAt)}
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
@@ -245,7 +245,7 @@ export function ProjectsPage() {
                           <Link
                             to={`/projects/${project._id}/overview`}
                             onClick={() => setActiveProjectId(project._id)}
-                            className="px-2.5 py-1.5 rounded text-xs font-medium text-[#4F46E5] hover:bg-indigo-50"
+                            className="px-2.5 py-1.5 rounded text-xs font-medium text-[#C2410C] hover:bg-orange-50"
                           >
                             Open
                           </Link>
@@ -253,7 +253,7 @@ export function ProjectsPage() {
                             type="button"
                             onClick={() => openEditModal(project)}
                             aria-label={`Edit ${project.name}`}
-                            className="p-1.5 rounded text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                            className="p-1.5 rounded text-neutral-500 hover:bg-neutral-100 hover:text-[#111111]"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -264,7 +264,7 @@ export function ProjectsPage() {
                               setDeleteTarget(project);
                             }}
                             aria-label={`Delete ${project.name}`}
-                            className="p-1.5 rounded text-slate-500 hover:bg-red-50 hover:text-[#DC2626]"
+                            className="p-1.5 rounded text-neutral-500 hover:bg-red-50 hover:text-[#DC2626]"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>

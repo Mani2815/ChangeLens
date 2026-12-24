@@ -14,9 +14,6 @@ export function NotFoundPage() {
             <Link to="/">
               <Button variant="secondary">Home</Button>
             </Link>
-            <Link to="/demo">
-              <Button variant="secondary">Demo Preview</Button>
-            </Link>
             <Link to="/projects">
               <Button>Go to Projects</Button>
             </Link>

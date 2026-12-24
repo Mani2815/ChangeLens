@@ -13,7 +13,7 @@
   }
 
   body {
-    @apply bg-[#F8FAFC] text-[#0F172A] min-h-screen;
+    @apply bg-[#FAFAFA] text-[#111111] min-h-screen;
   }
 }
 

@@ -18,12 +18,12 @@ import {
 } from '../components/ui/index.jsx';
 import { ActivityTimeline } from '../components/activity/ActivityTimeline.jsx';
 
-function MetricCard({ label, value, helper, tone = 'text-[#0F172A]' }) {
+function MetricCard({ label, value, helper, tone = 'text-[#111111]' }) {
   return (
     <Card className="p-4">
-      <p className="text-xs font-medium text-[#64748B]">{label}</p>
+      <p className="text-xs font-medium text-[#525252]">{label}</p>
       <p className={`mt-1.5 text-2xl font-semibold tabular-nums ${tone}`}>{value}</p>
-      {helper && <p className="mt-1 text-xs text-[#64748B]">{helper}</p>}
+      {helper && <p className="mt-1 text-xs text-[#525252]">{helper}</p>}
     </Card>
   );
 }
@@ -33,12 +33,12 @@ function BarRow({ label, count, total, barClass }) {
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between text-xs">
-        <span className="text-slate-700 font-medium">{label}</span>
-        <span className="font-mono text-[#64748B]">
+        <span className="text-neutral-700 font-medium">{label}</span>
+        <span className="font-mono text-[#525252]">
           {count} ({pct}%)
         </span>
       </div>
-      <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+      <div className="h-2 rounded-full bg-neutral-100 overflow-hidden">
         <div className={`h-full rounded-full ${barClass}`} style={{ width: `${pct}%` }} />
       </div>
     </div>
@@ -164,7 +164,7 @@ export function ProjectOverviewPage() {
             dashboard.validationProgress.percentage === 100 &&
             dashboard.validationProgress.totalRequired > 0
               ? 'text-[#16A34A]'
-              : 'text-[#0F172A]'
+              : 'text-[#111111]'
           }
         />
       </div>
@@ -180,7 +180,7 @@ export function ProjectOverviewPage() {
           label="Blocked Changes"
           value={dashboard.readinessCounts.blocked}
           helper="Pending, failed, or stale"
-          tone={dashboard.readinessCounts.blocked > 0 ? 'text-[#DC2626]' : 'text-[#0F172A]'}
+          tone={dashboard.readinessCounts.blocked > 0 ? 'text-[#DC2626]' : 'text-[#111111]'}
         />
         <MetricCard
           label="Awaiting Analysis"
@@ -214,11 +214,16 @@ export function ProjectOverviewPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card className="p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-[#0F172A]">Change Request Status</h3>
-            <span className="text-xs font-mono text-[#64748B]">{totalChanges} total</span>
+            <h3 className="text-sm font-semibold text-[#111111]">Change Request Status</h3>
+            <span className="text-xs font-mono text-[#525252]">{totalChanges} total</span>
           </div>
           <div className="space-y-3">
-            <BarRow label="Draft" count={draftCount} total={totalChanges} barClass="bg-slate-400" />
+            <BarRow
+              label="Draft"
+              count={draftCount}
+              total={totalChanges}
+              barClass="bg-neutral-400"
+            />
             <BarRow
               label="In Review"
               count={inReviewCount}
@@ -236,8 +241,8 @@ export function ProjectOverviewPage() {
 
         <Card className="p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-[#0F172A]">Validation Checks Breakdown</h3>
-            <span className="text-xs font-mono text-[#64748B]">{totalChecks} total</span>
+            <h3 className="text-sm font-semibold text-[#111111]">Validation Checks Breakdown</h3>
+            <span className="text-xs font-mono text-[#525252]">{totalChecks} total</span>
           </div>
           <div className="space-y-3">
             <BarRow
@@ -265,24 +270,24 @@ export function ProjectOverviewPage() {
       {/* Recent Changes + Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <Card className="lg:col-span-7 overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-[#0F172A]">Recent Change Requests</h3>
+          <div className="px-5 py-3.5 border-b border-[#E5E5E5] flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-[#111111]">Recent Change Requests</h3>
             <Link
               to={`/projects/${projectId}/changes`}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#4F46E5] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#C2410C] hover:underline"
             >
               View all <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
           {changes.length === 0 ? (
-            <div className="p-6 text-center text-sm text-[#64748B]">
-              <GitPullRequest className="w-5 h-5 mx-auto mb-2 text-slate-400" />
+            <div className="p-6 text-center text-sm text-[#525252]">
+              <GitPullRequest className="w-5 h-5 mx-auto mb-2 text-neutral-400" />
               No change requests yet.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-slate-50 border-b border-[#E2E8F0] text-xs font-medium text-[#64748B]">
+                <thead className="bg-[#FAFAFA] border-b border-[#E5E5E5] text-xs font-medium text-[#525252]">
                   <tr>
                     <th className="px-4 py-2.5">Title</th>
                     <th className="px-4 py-2.5">Priority</th>
@@ -290,17 +295,17 @@ export function ProjectOverviewPage() {
                     <th className="px-4 py-2.5">Updated</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0]">
+                <tbody className="divide-y divide-[#E5E5E5]">
                   {changes.map((cr) => (
-                    <tr key={cr._id} className="hover:bg-slate-50/70">
+                    <tr key={cr._id} className="hover:bg-neutral-50">
                       <td className="px-4 py-2.5 min-w-[180px]">
                         <Link
                           to={`/projects/${projectId}/changes/${cr._id}`}
-                          className="font-medium text-[#0F172A] hover:text-[#4F46E5]"
+                          className="font-medium text-[#111111] hover:text-[#C2410C]"
                         >
                           {cr.title}
                         </Link>
-                        <p className="text-[11px] text-[#64748B]">
+                        <p className="text-[11px] text-[#525252]">
                           {cr.targetServiceId?.name || '—'} ·{' '}
                           {CHANGE_TYPE_LABELS[cr.changeType] || cr.changeType}
                         </p>
@@ -316,7 +321,7 @@ export function ProjectOverviewPage() {
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-2.5 text-xs text-[#64748B] whitespace-nowrap">
+                      <td className="px-4 py-2.5 text-xs text-[#525252] whitespace-nowrap">
                         {formatDate(cr.updatedAt)}
                       </td>
                     </tr>
@@ -328,7 +333,7 @@ export function ProjectOverviewPage() {
         </Card>
 
         <Card className="lg:col-span-5 p-5">
-          <h3 className="text-sm font-semibold text-[#0F172A] mb-2">Recent Activity</h3>
+          <h3 className="text-sm font-semibold text-[#111111] mb-2">Recent Activity</h3>
           <ActivityTimeline
             events={dashboard.recentActivity}
             projectId={projectId}
